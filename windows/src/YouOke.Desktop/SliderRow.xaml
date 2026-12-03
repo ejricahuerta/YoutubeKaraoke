@@ -1,0 +1,18 @@
+<UserControl x:Class="YouOke.Desktop.SliderRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Row" Focusable="False" Margin="0,0,0,10">
+  <StackPanel>
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource InkMuted}">
+        <Run Text="{Binding Value, ElementName=Row, Mode=OneWay}" /><Run Text="{Binding Unit, ElementName=Row, Mode=OneWay}" />
+      </TextBlock>
+      <TextBlock Text="{Binding Label, ElementName=Row}" />
+    </DockPanel>
+    <Slider Minimum="{Binding Minimum, ElementName=Row}" Maximum="{Binding Maximum, ElementName=Row}"
+            SmallChange="{Binding Step, ElementName=Row}" LargeChange="10"
+            TickFrequency="{Binding Step, ElementName=Row}" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
+            AutomationProperties.Name="{Binding Label, ElementName=Row}"
+            Value="{Binding Value, ElementName=Row, Mode=TwoWay}" />
+  </StackPanel>
+</UserControl>

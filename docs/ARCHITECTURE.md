@@ -87,6 +87,7 @@ supabase/
 scripts/                migrate.mts (applies migrations on a production build) and test-db.sh
 tests/                  Unit tests, mirroring lib/ (plus tests/api for the route handlers)
 e2e/                    Browser tests for the screens, with the session API faked
+windows/                The Windows app (C#): the site in a window, and the voice without the browser's delay
 docs/                   This page, conventions, decision records
 ```
 
@@ -208,6 +209,15 @@ both ask first ([0023](adr/0023-main-screen-controls.md)). The screen is drawn o
 grid that scales with the window ([0009](adr/0009-tv-scale-grid.md)). Search runs on
 the server without an API key ([0006](adr/0006-keyless-youtube-search.md)).
 
+## The Windows app
+
+`windows/` is a separate program, not part of the web build. It shows the same site in a
+window through WebView2, and plays the singer's mic through Windows' own sound system, because
+a browser adds more delay than singers can ignore ([0028](adr/0028-windows-app-for-the-voice.md)).
+It does not call the API or the database itself. Its echo and reverb copy the sums in
+`lib/domain/microphone.ts`, so a change to the sound belongs in both. Building, running and
+measuring it: [windows/README.md](../windows/README.md).
+
 ## Limits and their homes
 
 | Limit | Value | Enforced in |
@@ -233,4 +243,5 @@ See [0012](adr/0012-testing-strategy.md) and [CONVENTIONS.md](CONVENTIONS.md#tes
 | Route handlers | Vitest, with the database and cookies faked (`tests/api`) | `npm test` |
 | Database functions | SQL assertions against a real Postgres (`supabase/tests`) | `npm run test:db` |
 | Screens and whole flows | Playwright against a production build, with the session API answered by fixtures (`e2e`) | `npm run test:e2e` |
+| The Windows app's sums, settings and wording | xunit (`windows/tests`), on any PC with the .NET 10 SDK; not in CI | `dotnet test windows/YouOke.slnx` |
 | The app against a real Supabase project and real YouTube | Not automated | by hand, on a preview deploy |

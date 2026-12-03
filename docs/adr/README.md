@@ -38,6 +38,7 @@ at that point. Later records are written when the decision is made.
 | [0025](0025-sessions-last-an-hour.md) | Sessions last an hour at most, then a 15-minute wait | Accepted, amended by 0026 |
 | [0026](0026-server-only-session-start.md) | Signed guest cookie, a wait per network, and only the server starts sessions | Accepted |
 | [0027](0027-page-view-analytics.md) | Page views counted by Vercel Web Analytics, without session codes | Accepted |
+| [0028](0028-windows-app-for-the-voice.md) | A Windows app plays the voice with less delay than a browser | Accepted |
 
 ## Template
 

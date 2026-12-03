@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The Windows app has no class names of ours, only C# words that look like them. */
+@source not "../windows";
 
 /* YouOke design tokens. Names match the design system. */
 @theme inline {
