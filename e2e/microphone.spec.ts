@@ -200,3 +200,62 @@ test("Measure delay beeps through the speakers and says how late the mic heard t
   await expect(page.getByText(/^\d+ ms \(\d+–\d+ ms, \d+ beeps?\)\.|didn’t hear the beeps/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Measure delay" })).toBeEnabled();
 });
+
+/** Listens in on everything the page sends to the speakers. */
+const tapSpeakers = (page: Page) =>
+  page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect as (this: AudioNode, ...args: unknown[]) => unknown;
+    AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+      if (args[0] instanceof AudioDestinationNode) {
+        const tap = this.context.createAnalyser();
+        connect.call(this, tap);
+        (window as unknown as { speakerTap: AnalyserNode }).speakerTap = tap;
+      }
+      return connect.apply(this, args);
+    } as typeof AudioNode.prototype.connect;
+  });
+
+/** The loudest sample sent to the speakers over a few of the fake mic's once-a-second beeps. */
+const loudestAtSpeakers = (page: Page) =>
+  page.evaluate(async () => {
+    const LISTEN_MS = 3000;
+    const tap = (window as unknown as { speakerTap: AnalyserNode }).speakerTap;
+    const samples = new Float32Array(tap.fftSize);
+    let peak = 0;
+    const end = performance.now() + LISTEN_MS;
+    while (performance.now() < end) {
+      tap.getFloatTimeDomainData(samples);
+      for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+      await new Promise((next) => setTimeout(next, 10));
+    }
+    return peak;
+  });
+
+test("Effects only sends the echo and reverb to the speakers without the voice, and is kept on this screen", async ({ page }) => {
+  const SILENCE = 0.0001;
+  await tapSpeakers(page);
+  await mockSession(page, hosting());
+  await page.goto(`/s/${CODE}`);
+  await openMicrophone(page);
+  await page.getByRole("slider", { name: "Echo", exact: true }).fill("0");
+  await page.getByRole("slider", { name: "Reverb" }).fill("0");
+  await page.getByRole("switch", { name: /Use the microphone/ }).click();
+  await meterPicksUpSound(page);
+  expect(await loudestAtSpeakers(page)).toBeGreaterThan(SILENCE);
+
+  // No voice and no effects: nothing to hear, and the panel says so.
+  const effectsOnly = page.getByRole("switch", { name: /Effects only/ });
+  await effectsOnly.click();
+  await expect(effectsOnly).toBeChecked();
+  await expect(page.getByText(/Turn up Echo or Reverb/)).toBeVisible();
+  await page.waitForTimeout(1000); // the voice fades out rather than clicking off
+  expect(await loudestAtSpeakers(page)).toBeLessThan(SILENCE);
+
+  await page.getByRole("slider", { name: "Echo", exact: true }).fill("80");
+  await expect(page.getByText(/Turn up Echo or Reverb/)).toHaveCount(0);
+  expect(await loudestAtSpeakers(page)).toBeGreaterThan(SILENCE);
+
+  await page.reload();
+  await openMicrophone(page);
+  await expect(effectsOnly).toBeChecked();
+});

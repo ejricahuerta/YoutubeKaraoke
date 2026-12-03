@@ -27,6 +27,11 @@ export type MicSettings = {
   hasAutoGain: boolean;
   /** Skips the clean-up and asks for the smallest buffers: the shortest delay, but needs headphones. */
   isLowLatency: boolean;
+  /**
+   * Leaves the direct voice out and plays only the echo and reverb: for a mic already heard
+   * through a mixer, which has no delay, where this screen's copy would come out late.
+   */
+  isEffectsOnly: boolean;
 };
 
 export const ECHO_DELAY_MIN_MS = 60;
@@ -63,6 +68,7 @@ export const DEFAULT_MIC_SETTINGS: MicSettings = {
   hasEchoCancellation: true,
   hasAutoGain: false,
   isLowLatency: false,
+  isEffectsOnly: false,
 };
 
 function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
@@ -95,6 +101,7 @@ export function parseMicSettings(raw: string | null | undefined): MicSettings {
     hasEchoCancellation: flag(saved.hasEchoCancellation, d.hasEchoCancellation),
     hasAutoGain: flag(saved.hasAutoGain, d.hasAutoGain),
     isLowLatency: flag(saved.isLowLatency, d.isLowLatency),
+    isEffectsOnly: flag(saved.isEffectsOnly, d.isEffectsOnly),
   };
 }
 
@@ -105,6 +112,16 @@ export function serializeMicSettings(settings: MicSettings): string {
 /** A 0-100 slider as a gain, on a curve that sounds even to the ear. */
 export function percentToGain(value: number, max = 1): number {
   return max * (value / PERCENT_MAX) ** 2;
+}
+
+/** How much of the voice goes straight to the speakers, beside its echo and reverb. */
+export function directVoiceGain(settings: MicSettings): number {
+  return settings.isEffectsOnly ? 0 : 1;
+}
+
+/** Why Effects only makes no sound; "" when it does, or is off. */
+export function effectsOnlyHint({ isEffectsOnly, echoLevel, reverbLevel }: MicSettings): string {
+  return isEffectsOnly && echoLevel === 0 && reverbLevel === 0 ? "Nothing to hear: Effects only is on. Turn up Echo or Reverb." : "";
 }
 
 /** How much of each echo goes round again. */
@@ -182,13 +199,16 @@ export function micDelayMs(parts: { inputSeconds?: number; baseSeconds?: number;
   return known.length ? Math.round(known.reduce((a, b) => a + b, 0) * MS_PER_SECOND) : null;
 }
 
-/** What to say under the delay; "" when it is short and the mic is not Bluetooth. */
-export function micDelayHint(delayMs: number | null, isBluetooth: boolean): string {
+/**
+ * What to say under the delay; "" when it is short and the mic is not Bluetooth, or when only
+ * the echo and reverb are late, which are meant to be.
+ */
+export function micDelayHint(delayMs: number | null, isBluetooth: boolean, isEffectsOnly = false): string {
   if (isBluetooth) {
     return "This is a Bluetooth mic, which adds about 100–300 ms more that the browser can’t measure. A wired, USB or wireless mic with its own receiver is much quicker.";
   }
-  if (delayMs !== null && delayMs > MIC_DELAY_NOTICEABLE_MS) {
-    return "Singers may hear this delay. Try Low latency, and wired or HDMI speakers instead of Bluetooth.";
+  if (!isEffectsOnly && delayMs !== null && delayMs > MIC_DELAY_NOTICEABLE_MS) {
+    return "Singers may hear this delay. Try Low latency, and wired speakers instead of Bluetooth or a TV’s. If the mic goes through a mixer, play the voice from there and turn on Effects only.";
   }
   return "";
 }
@@ -305,12 +325,13 @@ export function summarizeDelays(delays: number[]): DelaySummary | null {
 export const DELAY_TOO_LATE_MS = 100;
 
 /** What the delay measurement found, in words for the host. */
-export function delaySummaryText(summary: DelaySummary | null): string {
+export function delaySummaryText(summary: DelaySummary | null, isEffectsOnly = false): string {
   if (!summary) {
     return "The mic didn’t hear the beeps. Turn the speakers up, hold the mic near them, and turn on Low latency first: echo cancellation removes the beeps.";
   }
   const { medianMs, minMs, maxMs, count } = summary;
-  const verdict =
+  const voiceVerdict =
     medianMs <= MIC_DELAY_NOTICEABLE_MS ? "Singers won’t notice." : medianMs <= DELAY_TOO_LATE_MS ? "Singers may notice." : "Too late to sing along comfortably.";
+  const verdict = isEffectsOnly ? "Only the echo and reverb are this late." : voiceVerdict;
   return `${medianMs} ms (${minMs}–${maxMs} ms, ${count} beeps). ${verdict}`;
 }
