@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Debug builds too: without it, a block of echo and reverb takes several times longer, and the voice crackles. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+</Project>

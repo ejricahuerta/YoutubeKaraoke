@@ -59,6 +59,8 @@ More detail, and the reasons behind each of these choices:
   on the code.
 - [docs/adr/](docs/adr/README.md): one record per decision, each with what would
   make it the wrong choice.
+- [windows/README.md](windows/README.md): the Windows app, which plays the singer's voice
+  with less delay than a browser.
 
 ## Setup
 

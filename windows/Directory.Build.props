@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>0.1.0</Version>
+    <!-- The audio threads must not run slow first-tier code or wait for a method to be recompiled. -->
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+</Project>
