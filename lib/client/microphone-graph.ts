@@ -3,7 +3,7 @@
  * cross-origin frame, so its sound cannot come in here: the voice gets its own AudioContext
  * and the two only meet at the speakers.
  *
- *   mic → rumble cut → mic volume ─┬─────────────────────────────→ out → speakers
+ *   mic → rumble cut → mic volume ─┬→ direct voice ───────────────→ out → speakers
  *                                  ├→ delay ⇄ repeats → echo level ─┘
  *                                  ├→ reverb → reverb level ────────┘
  *                                  └→ level meter
@@ -11,6 +11,7 @@
 import {
   CLICK_MAX_DELAY_MS,
   clickDelaysMs,
+  directVoiceGain,
   ECHO_DELAY_MAX_MS,
   echoFeedbackGain,
   MIC_GAIN_MAX,
@@ -80,6 +81,9 @@ export async function openMicGraph(settings: MicSettings): Promise<MicGraph> {
   rumbleCut.type = "highpass";
   rumbleCut.frequency.value = MIC_HIGHPASS_HZ;
   const micGain = context.createGain();
+  const directVoice = context.createGain();
+  // Set, not ramped: with Effects only on, opening the mic must not let a moment of voice through.
+  directVoice.gain.value = directVoiceGain(settings);
   const out = context.createGain();
   const delay = context.createDelay(ECHO_DELAY_MAX_MS / MS_PER_SECOND);
   const repeats = context.createGain();
@@ -90,7 +94,7 @@ export async function openMicGraph(settings: MicSettings): Promise<MicGraph> {
   meter.fftSize = METER_FFT_SIZE;
   const meterSamples = new Float32Array(meter.fftSize);
 
-  source.connect(rumbleCut).connect(micGain).connect(out).connect(context.destination);
+  source.connect(rumbleCut).connect(micGain).connect(directVoice).connect(out).connect(context.destination);
   micGain.connect(delay).connect(echoLevel).connect(out);
   delay.connect(repeats).connect(delay);
   micGain.connect(reverb).connect(reverbLevel).connect(out);
@@ -103,6 +107,7 @@ export async function openMicGraph(settings: MicSettings): Promise<MicGraph> {
   const update = (next: MicSettings) => {
     latest = next;
     ramp(micGain.gain, percentToGain(next.micVolume, MIC_GAIN_MAX));
+    ramp(directVoice.gain, directVoiceGain(next));
     ramp(echoLevel.gain, percentToGain(next.echoLevel));
     ramp(repeats.gain, echoFeedbackGain(next.echoRepeats));
     ramp(delay.delayTime, next.echoDelayMs / MS_PER_SECOND);

@@ -44,6 +44,13 @@ Two facts shaped the choice:
   smallest buffers; it keeps the host's own clean-up choices for when it is turned off again.
   No setting can take Bluetooth's delay away, so the panel points to wired, USB or 2.4 GHz
   wireless mics and wired speakers instead.
+- **Effects only** leaves the direct voice out and sends only the echo and reverb to the
+  speakers. It is for a mic that goes through a mixer or an audio interface with direct
+  monitoring: the voice is heard from there with no delay, and the echo and reverb are late by
+  nature, so the browser's delay does not matter to them. Off by default, since without a mixer
+  the voice would be missing. The panel says so when both effects are at 0 and nothing can be
+  heard. Added 2026-12-02, after a host with a wired mic and HDMI sound still had about 60 ms:
+  that is what the browser, the system and the TV take, and no setting here removes it.
 - **After a reload with the mic on**, the browser keeps the new audio silent until someone
   presses something. The main screen says so, and the next press anywhere turns it back on.
 - `Permissions-Policy` becomes `microphone=(self)`: the app's pages may ask, the YouTube frame

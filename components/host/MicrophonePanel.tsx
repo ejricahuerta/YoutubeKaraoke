@@ -5,6 +5,7 @@ import type { Microphone } from "@/lib/client/use-microphone";
 import {
   delayReadoutText,
   delaySummaryText,
+  effectsOnlyHint,
   ECHO_DELAY_MAX_MS,
   ECHO_DELAY_MIN_MS,
   isBluetoothMic,
@@ -63,6 +64,7 @@ export function MicrophonePanel({ mic, onClose }: { mic: Microphone; onClose: ()
   const item = { [ITEM_ATTRIBUTE]: "" };
   const isLive = status === "live";
   const message = micStatusMessage(status);
+  const silentHint = effectsOnlyHint(settings);
   const testSeconds = MIC_TEST_TIMEOUT_MS / MS_PER_SECOND;
 
   return (
@@ -131,8 +133,8 @@ export function MicrophonePanel({ mic, onClose }: { mic: Microphone; onClose: ()
 
             <div className="flex flex-col gap-3 rounded-card bg-stage-200 p-5">
               <LevelMeter isLive={isLive} readLevel={mic.readLevel} />
-              {isLive ? <DelayReadout readDelayMs={mic.readDelayMs} isBluetooth={isBluetoothMic(mic.activeLabel)} /> : null}
-              {isLive ? <MeasureDelay item={item} measure={mic.measureDelay} /> : null}
+              {isLive ? <DelayReadout readDelayMs={mic.readDelayMs} isBluetooth={isBluetoothMic(mic.activeLabel)} isEffectsOnly={settings.isEffectsOnly} /> : null}
+              {isLive ? <MeasureDelay item={item} measure={mic.measureDelay} isEffectsOnly={settings.isEffectsOnly} /> : null}
               {settings.isEnabled ? (
                 <p className="text-[1.375rem] font-medium text-ink-muted">
                   {isLive ? "Live. Sing or speak to see the level." : status === "starting" ? "Starting the microphone…" : " "}
@@ -151,7 +153,11 @@ export function MicrophonePanel({ mic, onClose }: { mic: Microphone; onClose: ()
                     {mic.isTesting ? "Stop test" : "Test mic"}
                   </button>
                   <p className="text-[1.375rem] font-medium text-ink-muted">
-                    {mic.isTesting ? "You should hear yourself, with the echo and reverb." : `Hear yourself for up to ${testSeconds} seconds.`}
+                    {!mic.isTesting
+                      ? `Hear yourself for up to ${testSeconds} seconds.`
+                      : settings.isEffectsOnly
+                        ? "You should hear only the echo and reverb from this screen."
+                        : "You should hear yourself, with the echo and reverb."}
                   </p>
                 </div>
               )}
@@ -165,6 +171,16 @@ export function MicrophonePanel({ mic, onClose }: { mic: Microphone; onClose: ()
               checked={settings.isLowLatency}
               onChange={(isLowLatency) => change({ isLowLatency })}
             />
+            <Switch
+              item={item}
+              label="Effects only"
+              hint="For a mic you already hear through a mixer. This screen adds just the echo and reverb, not a late copy of the voice"
+              checked={settings.isEffectsOnly}
+              onChange={(isEffectsOnly) => change({ isEffectsOnly })}
+            />
+            {silentHint ? (
+              <p role="status" className="rounded-row bg-notice-ground px-5 py-3 text-[1.375rem] font-semibold leading-8 text-notice">{silentHint}</p>
+            ) : null}
             {/* Low latency skips all three: each one holds the sound back to work on it. */}
             <Switch
               item={item}
@@ -315,7 +331,15 @@ function Slider({
 }
 
 /** How late the voice comes out, as far as the browser knows, and what to do when that is too late. */
-function DelayReadout({ readDelayMs, isBluetooth }: { readDelayMs: () => number | null; isBluetooth: boolean }) {
+function DelayReadout({
+  readDelayMs,
+  isBluetooth,
+  isEffectsOnly,
+}: {
+  readDelayMs: () => number | null;
+  isBluetooth: boolean;
+  isEffectsOnly: boolean;
+}) {
   const [delayMs, setDelayMs] = useState<number | null>(null);
   useEffect(() => {
     const read = () => setDelayMs(readDelayMs());
@@ -326,7 +350,7 @@ function DelayReadout({ readDelayMs, isBluetooth }: { readDelayMs: () => number 
       clearInterval(timer);
     };
   }, [readDelayMs]);
-  const hint = micDelayHint(delayMs, isBluetooth);
+  const hint = micDelayHint(delayMs, isBluetooth, isEffectsOnly);
   return (
     <>
       {delayMs !== null ? (
@@ -340,15 +364,15 @@ function DelayReadout({ readDelayMs, isBluetooth }: { readDelayMs: () => number 
 }
 
 /** Times the whole mouth-to-speaker delay with beeps, since the browser's own figure leaves part of it out. */
-function MeasureDelay({ item, measure }: { item: ItemProps; measure: () => Promise<number[]> }) {
-  const [result, setResult] = useState<string | null>(null);
+function MeasureDelay({ item, measure, isEffectsOnly }: { item: ItemProps; measure: () => Promise<number[]>; isEffectsOnly: boolean }) {
+  const [delays, setDelays] = useState<number[] | null>(null);
   const [isMeasuring, setMeasuring] = useState(false);
   const run = async () => {
     setMeasuring(true);
-    setResult(null);
-    const delays = await measure();
+    setDelays(null);
+    const measured = await measure();
     setMeasuring(false);
-    setResult(delaySummaryText(summarizeDelays(delays)));
+    setDelays(measured);
   };
   return (
     <div className="flex items-center gap-4">
@@ -362,7 +386,7 @@ function MeasureDelay({ item, measure }: { item: ItemProps; measure: () => Promi
         {isMeasuring ? "Measuring…" : "Measure delay"}
       </button>
       <p role="status" className="text-[1.375rem] font-medium tabular-nums text-ink-muted">
-        {result ?? "Beeps through the speakers and times how late the mic hears them."}
+        {delays ? delaySummaryText(summarizeDelays(delays), isEffectsOnly) : "Beeps through the speakers and times how late the mic hears them."}
       </p>
     </div>
   );

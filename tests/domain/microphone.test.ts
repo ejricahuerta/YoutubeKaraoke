@@ -8,6 +8,8 @@ import {
   clickDelaysMs,
   delayReadoutText,
   delaySummaryText,
+  directVoiceGain,
+  effectsOnlyHint,
   findOnsets,
   isBluetoothMic,
   micDelayHint,
@@ -151,6 +153,28 @@ describe("low-latency mode", () => {
   });
 });
 
+describe("effects only", () => {
+  const effectsOnly = { ...DEFAULT_MIC_SETTINGS, isEffectsOnly: true };
+
+  it("is off unless it was turned on", () => {
+    expect(DEFAULT_MIC_SETTINGS.isEffectsOnly).toBe(false);
+    expect(parseMicSettings(JSON.stringify({ isEffectsOnly: true })).isEffectsOnly).toBe(true);
+    expect(parseMicSettings(JSON.stringify({ isEffectsOnly: "yes" })).isEffectsOnly).toBe(false);
+  });
+
+  it("leaves the direct voice out, and otherwise passes it through as it is", () => {
+    expect(directVoiceGain(effectsOnly)).toBe(0);
+    expect(directVoiceGain(DEFAULT_MIC_SETTINGS)).toBe(1);
+  });
+
+  it("says why there is no sound when the echo and the reverb are both at 0", () => {
+    expect(effectsOnlyHint({ ...effectsOnly, echoLevel: 0, reverbLevel: 0 })).toMatch(/Echo or Reverb/);
+    expect(effectsOnlyHint({ ...effectsOnly, echoLevel: 0 })).toBe("");
+    expect(effectsOnlyHint({ ...effectsOnly, reverbLevel: 0 })).toBe("");
+    expect(effectsOnlyHint({ ...DEFAULT_MIC_SETTINGS, echoLevel: 0, reverbLevel: 0 })).toBe("");
+  });
+});
+
 describe("isBluetoothMic", () => {
   it("spots Bluetooth headsets and earbuds by the names browsers give them", () => {
     expect(isBluetoothMic("Headset (WH-1000XM4 Hands-Free AG Audio)")).toBe(true);
@@ -189,6 +213,11 @@ describe("micDelayHint", () => {
   it("warns that Bluetooth adds delay the browser cannot see", () => {
     expect(micDelayHint(20, true)).toMatch(/Bluetooth/);
     expect(micDelayHint(null, true)).toMatch(/Bluetooth/);
+  });
+
+  it("points a late voice to Effects only, and has nothing to add once that is on", () => {
+    expect(micDelayHint(120, false)).toMatch(/Effects only/);
+    expect(micDelayHint(120, false, true)).toBe("");
   });
 });
 
@@ -290,6 +319,12 @@ describe("delaySummaryText", () => {
     expect(delaySummaryText({ count: 6, medianMs: 42, minMs: 38, maxMs: 47 })).toBe("42 ms (38–47 ms, 6 beeps). Singers won’t notice.");
     expect(delaySummaryText({ count: 6, medianMs: 85, minMs: 80, maxMs: 95 })).toMatch(/^85 ms .*may notice/);
     expect(delaySummaryText({ count: 6, medianMs: 160, minMs: 140, maxMs: 210 })).toMatch(/Too late/);
+  });
+
+  it("with effects only, does not judge a voice that does not come from here", () => {
+    expect(delaySummaryText({ count: 6, medianMs: 85, minMs: 80, maxMs: 95 }, true)).toBe(
+      "85 ms (80–95 ms, 6 beeps). Only the echo and reverb are this late.",
+    );
   });
 
   it("says why nothing was measured", () => {
