@@ -15,7 +15,7 @@ only a tool beside the browser.
 
 ## Decision
 - **A Windows app** in `windows/`, in C# on .NET 10 with WPF. Its window shows the live site in
-  WebView2. A panel beside it holds the microphone, with the same sound settings as the site's.
+  WebView2. A panel beside it holds the microphone, with the site's echo and reverb settings.
 - **The voice does not go through the page.** The app opens the mic and the speakers through
   WASAPI and does the echo and reverb itself, with the sums of `lib/domain/microphone.ts`. When
   the page asks for the mic, the app refuses and opens its own panel, or the voice would play
@@ -65,6 +65,8 @@ Delay from mic to speakers, measured with the same beeps on the PC's built-in mi
   block was late, the mic never ran out, and the slowest block took 0.3 ms to prepare. The app
   and Windows held 8.7 ms of sound between them. Echo and reverb were not part of that run.
 - The sound is written twice, in TypeScript and in C#. A change to it belongs in both.
+- The app does not have the site's **Effects only** switch
+  ([0024](0024-main-screen-microphone.md)), which was added while the app was being built.
 - Feedback is likelier than in the browser, because nothing cancels it.
 - The app is not signed and has no installer: it is built and run from the repository. It needs
   the .NET 10 SDK, or the runtime for a copy built elsewhere.
