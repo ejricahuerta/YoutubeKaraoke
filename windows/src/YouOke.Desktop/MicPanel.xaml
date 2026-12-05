@@ -1,0 +1,79 @@
+<UserControl x:Class="YouOke.Desktop.MicPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:YouOke.Desktop"
+             xmlns:core="clr-namespace:YouOke.Mic.Core;assembly=YouOke.Mic.Core"
+             Background="{StaticResource Stage100}" Foreground="{StaticResource Ink}" FontSize="15"
+             KeyboardNavigation.TabNavigation="Cycle">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="24">
+      <DockPanel Margin="0,0,0,16">
+        <Button DockPanel.Dock="Right" Content="Done" Click="OnDone" />
+        <TextBlock Text="Microphone" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
+      </DockPanel>
+
+      <Border x:Name="SiteNote" Visibility="Collapsed" Background="{StaticResource Stage300}" CornerRadius="10" Padding="12" Margin="0,0,0,16">
+        <TextBlock TextWrapping="Wrap" Text="In this app the voice is played from here, with less delay. Leave the page’s own microphone off." />
+      </Border>
+
+      <CheckBox x:Name="OnSwitch" Style="{StaticResource Switch}" IsChecked="{Binding IsOn}" AutomationProperties.Name="Use the microphone">
+        <StackPanel>
+          <TextBlock Text="Use the microphone" FontWeight="SemiBold" />
+          <TextBlock Style="{StaticResource Hint}" Text="{Binding StatusText}" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </CheckBox>
+
+      <Border Background="{StaticResource NoticeGround}" CornerRadius="10" Padding="12" Margin="0,12,0,0">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding ProblemText}" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <TextBlock Text="{Binding ProblemText}" Foreground="{StaticResource Notice}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+      </Border>
+
+      <Border Height="10" CornerRadius="5" Background="{StaticResource Stage000}" Margin="0,16,0,0" ClipToBounds="True">
+        <Border x:Name="Level" CornerRadius="5" Background="{StaticResource Spotlight}" HorizontalAlignment="Left" Width="0" />
+      </Border>
+
+      <TextBlock Style="{StaticResource SectionTitle}" Text="DEVICES" />
+      <Label Content="Microphone" Target="{Binding ElementName=InputBox}" Padding="0,0,0,4" />
+      <ComboBox x:Name="InputBox" ToolTip="{Binding Input.Name}" ItemsSource="{Binding InputChoices}" SelectedItem="{Binding Input}" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
+      <Label Content="Speakers for the voice" Target="{Binding ElementName=OutputBox}" Padding="0,12,0,4" />
+      <ComboBox x:Name="OutputBox" ToolTip="{Binding Output.Name}" ItemsSource="{Binding OutputChoices}" SelectedItem="{Binding Output}" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
+      <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="The video always plays on Windows’ default speakers." />
+
+      <TextBlock Style="{StaticResource SectionTitle}" Text="SOUND" />
+      <local:SliderRow Label="Mic volume" Value="{Binding MicVolume}" />
+      <local:SliderRow Label="Echo" Value="{Binding EchoLevel}" />
+      <local:SliderRow Label="Echo delay" Value="{Binding EchoDelayMs}" Unit=" ms" Step="10"
+                       Minimum="{x:Static core:MicSettings.EchoDelayMinMs}" Maximum="{x:Static core:MicSettings.EchoDelayMaxMs}" />
+      <local:SliderRow Label="Echo repeats" Value="{Binding EchoRepeats}" />
+      <local:SliderRow Label="Reverb" Value="{Binding ReverbLevel}" />
+      <local:SliderRow Label="Room size" Value="{Binding RoomSize}" />
+      <Button Content="Back to the default sound" Click="OnReset" />
+      <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0"
+                 Text="If it squeals, turn the mic volume down or move the mic away from the speakers." />
+
+      <TextBlock Style="{StaticResource SectionTitle}" Text="DELAY" />
+      <Button Content="Measure delay" Click="OnMeasure" IsEnabled="{Binding CanMeasure}" />
+      <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding DelayText}" AutomationProperties.LiveSetting="Polite">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding DelayText}" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                 Text="Turn the mic on and hold it near the speakers. Six beeps play and are timed on their way back; the voice is muted meanwhile. The figure includes the TV’s own delay." />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

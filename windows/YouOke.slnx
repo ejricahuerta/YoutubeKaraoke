@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/YouOke.Desktop/YouOke.Desktop.csproj" />
+    <Project Path="src/YouOke.Mic.Core/YouOke.Mic.Core.csproj" />
+    <Project Path="src/YouOke.Mic.Probe/YouOke.Mic.Probe.csproj" />
+    <Project Path="src/YouOke.Mic.Wasapi/YouOke.Mic.Wasapi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YouOke.Mic.Core.Tests/YouOke.Mic.Core.Tests.csproj" />
+  </Folder>
+</Solution>
