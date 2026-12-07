@@ -143,7 +143,7 @@ function GuestRoom({ code, onEnded, onLeave }: { code: string; onEnded: () => vo
 
   const { current, queue } = state;
   const { onNow, queued, next, songCount } = lineup;
-  // The hour running out comes first: the main screen coming back would not put it off.
+  // The two hours running out come first: the main screen coming back would not put it off.
   const endingNotice = timeLimitNotice(state) ?? mainScreenGoneNotice(state);
   const wait = (index: number) => formatWait(waitSeconds(current, queue, index));
   const turnBanner = <TurnBanner onNow={onNow} next={next} hasCurrent={!!current} />;

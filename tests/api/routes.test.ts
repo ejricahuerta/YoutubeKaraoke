@@ -267,7 +267,7 @@ describe("POST /api/sessions", () => {
     expect(store.createSession).toHaveBeenCalledWith("hash(token)", "guest-1", "net(198.51.100.1)");
   });
 
-  it("sends a browser whose last session ran its full hour back to wait, saying for how long", async () => {
+  it("sends a browser whose last session ran its full two hours back to wait, saying for how long", async () => {
     store.createSession.mockResolvedValue({ waitSeconds: 721 });
     const form = await sessionsRoute.POST(json("POST", undefined, { ...desktop, "x-forwarded-for": "198.51.100.4" }));
     expect(form.status).toBe(303);

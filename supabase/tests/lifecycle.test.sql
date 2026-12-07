@@ -100,7 +100,7 @@ begin
   assert not exists (
     select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'karaoke' and p.proname not in ('idle_limit', 'restart_after') and p.prosrc like '%15 minutes%'
-  ), 'no other function writes 15 minutes itself (restart_after is the wait after an hour-long session)';
+  ), 'no other function writes 15 minutes itself (restart_after is the wait after a session that ran its full two hours)';
 end $$;
 
 -- The host can end a session on purpose, at once, for everyone.
@@ -131,7 +131,7 @@ begin
 end $$;
 
 -- create_session is gone (migration 0018): only start_session, with the server's secret key,
--- starts a session, so the publishable key cannot skip the wait after an hour (ADR 0026).
+-- starts a session, so the publishable key cannot skip the wait after a full session (ADR 0026).
 do $$
 begin
   assert to_regprocedure('karaoke.create_session(text, text)') is null, 'create_session no longer exists';

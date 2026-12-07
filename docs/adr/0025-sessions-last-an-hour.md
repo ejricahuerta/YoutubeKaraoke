@@ -1,6 +1,6 @@
 # 0025. Sessions last an hour at most, then a 15-minute wait
 
-- Status: Accepted, amended by 0026 (signed cookie, the wait per network too, only the server starts sessions)
+- Status: Accepted, amended by 0026 (signed cookie, the wait per network too, only the server starts sessions) and 0029 (two hours, not one)
 - Date: 2026-11-23
 - Amends: 0008 (sessions archive when idle), 0022 (when the main screen is away)
 

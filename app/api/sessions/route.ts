@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     console.error("Could not start a session:", err);
     return wantsJson ? errorResponse("server_error", 500) : seeOther("/?error=unavailable");
   }
-  // This browser's or this network's last session ran its full hour: the next starts 15 minutes after (ADR 0025, 0026).
+  // This browser's or this network's last session ran its full two hours: the next starts 15 minutes after (ADR 0025, 0026, 0029).
   if ("waitSeconds" in started) {
     const { waitSeconds } = started;
     return wantsJson
