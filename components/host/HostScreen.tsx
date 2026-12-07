@@ -230,8 +230,8 @@ export function HostScreen({ code, takeover }: { code: string; takeover?: string
   if (status === "not_found" || status === "archived") {
     return (
       <CenteredMessage title="This session has ended" aside={<EndedNote />}>
-        It was ended from the main screen, closed itself after 15 minutes without one, or reached its one-hour limit.
-        After a full hour, a new one can start 15 minutes later.{" "}
+        It was ended from the main screen, closed itself after 15 minutes without one, or reached its two-hour limit.
+        After the full two hours, a new one can start 15 minutes later.{" "}
         <Link href="/" className="font-semibold text-encore underline">Start a new session</Link>.
       </CenteredMessage>
     );
@@ -239,7 +239,7 @@ export function HostScreen({ code, takeover }: { code: string; takeover?: string
   if (!state) return <SessionLoadingMessage status={status} />;
 
   const { isHost, queue } = state;
-  // The hour running out comes first: adding a song would not put it off.
+  // The two hours running out come first: adding a song would not put it off.
   const endingNotice = timeLimitNotice(state) ?? idleNotice({ hasSongs: !!current || queue.length > 0, closesInSeconds: state.closesInSeconds });
   // Only the host edits and adds here: anyone else on this page has no name yet, and goes to the guest screen for one.
   const shownView: RailView = isHost ? railView : "next";

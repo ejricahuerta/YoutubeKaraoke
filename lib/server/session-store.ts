@@ -23,7 +23,7 @@ export function generateSessionCode(): string {
   return code;
 }
 
-/** A new session's code, or how long this browser must wait after its last session ran its full hour. */
+/** A new session's code, or how long this browser must wait after its last session ran its full two hours. */
 export type StartedSession = { code: string } | { waitSeconds: number };
 
 type StartAnswer = { result: "ok" | "taken" | "invalid" } | { result: "wait"; waitSeconds: number };

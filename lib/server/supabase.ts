@@ -29,7 +29,7 @@ let secretClient: ReturnType<typeof create> | null = null;
 
 /**
  * The server's client with the secret key, for start_session only: the one database function
- * the publishable key cannot call, so nobody can skip the wait after an hour-long session by
+ * the publishable key cannot call, so nobody can skip the wait after a full-length session by
  * calling the database directly (ADR 0026). Every other call uses getSupabaseServerClient.
  */
 export function getSupabaseSecretClient() {

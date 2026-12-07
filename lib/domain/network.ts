@@ -1,4 +1,4 @@
-/** Which network a request came from, for the wait after an hour-long session (ADR 0026). */
+/** Which network a request came from, for the wait after a session that ran its full two hours (ADR 0026). */
 
 /** IPv6 groups that name one network: a home or venue gets a /64, its devices pick the rest. */
 const IPV6_NETWORK_GROUPS = 4;

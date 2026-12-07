@@ -39,12 +39,12 @@ describe("startErrorMessage", () => {
     expect(startErrorMessage("slow_down")).toMatch(/wait/i);
   });
 
-  it("says when a browser can start again after its session ran its full hour", () => {
+  it("says when a browser can start again after its session ran its full two hours", () => {
     expect(startErrorMessage("too_soon", "13")).toBe(
-      "Your last session reached its one-hour limit. You can start a new one in about 13 min.",
+      "Your last session reached its two-hour limit. You can start a new one in about 13 min.",
     );
     expect(startErrorMessage("too_soon", "1")).toContain("in about 1 min");
-    expect(startErrorMessage("too_soon")).toBe("Your last session reached its one-hour limit. You can start a new one in a few minutes.");
+    expect(startErrorMessage("too_soon")).toBe("Your last session reached its two-hour limit. You can start a new one in a few minutes.");
     expect(startErrorMessage("too_soon", "<b>")).toContain("in a few minutes");
     expect(startErrorMessage("too_soon", "9999")).toContain("in a few minutes");
   });
@@ -85,8 +85,8 @@ describe("idleNotice", () => {
 });
 
 describe("timeLimitNotice", () => {
-  it("warns everyone when the session's hour is nearly up, and only then", () => {
-    expect(timeLimitNotice({ limitInSeconds: 540 })).toBe("Sessions last an hour at most, so this one ends in about 9 min.");
+  it("warns everyone when the session's two hours are nearly up, and only then", () => {
+    expect(timeLimitNotice({ limitInSeconds: 540 })).toBe("Sessions last two hours at most, so this one ends in about 9 min.");
     expect(timeLimitNotice({ limitInSeconds: 30 })).toContain("ends in under a minute");
     expect(timeLimitNotice({ limitInSeconds: 1200 })).toBeNull();
   });

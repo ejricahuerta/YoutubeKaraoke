@@ -49,7 +49,7 @@ describe("createSession", () => {
     expect(started).toEqual({ code: rpc.mock.calls[1][1].p_code });
   });
 
-  it("says how long to wait after this browser's session ran its full hour", async () => {
+  it("says how long to wait after this browser's session ran its full two hours", async () => {
     rpc.mockResolvedValue(answer({ result: "wait", waitSeconds: 780 }));
     expect(await createSession("hash", "guest", "net")).toEqual({ waitSeconds: 780 });
     expect(rpc).toHaveBeenCalledTimes(1);

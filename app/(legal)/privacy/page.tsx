@@ -96,7 +96,7 @@ export default function PrivacyPage() {
           <strong>To keep YouOke safe and working</strong>: we use your IP address to limit how often a device can search or
           start sessions, and our hosting provider records requests in logs we use to investigate errors and abuse. When a
           screen starts a session, we keep a scrambled form of its network address so that, after a session runs its full
-          hour, the same network waits 15 minutes before starting another. This is in our legitimate interest in running a
+          two hours, the same network waits 15 minutes before starting another. This is in our legitimate interest in running a
           reliable, secure and fair service.
         </li>
         <li>
@@ -140,7 +140,7 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <ul>
         <li>
-          <strong>Sessions, singer names and songs</strong>: a session closes when the main screen ends it, an hour after it
+          <strong>Sessions, singer names and songs</strong>: a session closes when the main screen ends it, two hours after it
           started, 15 minutes after the main screen was last open, or after 30 minutes with nothing playing or queued. It and everything in it are deleted
           24 hours later.
         </li>
