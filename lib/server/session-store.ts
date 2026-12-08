@@ -4,6 +4,7 @@
  */
 import { randomInt } from "node:crypto";
 import { SESSION_CODE_ALPHABET, SESSION_CODE_LENGTH } from "@/lib/domain/session-code";
+import type { PassRecord } from "@/lib/domain/pass";
 import type { MutationResult, PlaybackAction, SearchResult, SessionState } from "@/lib/domain/types";
 import { getSupabaseSecretClient, getSupabaseServerClient } from "./supabase";
 
@@ -30,13 +31,14 @@ type StartAnswer = { result: "ok" | "taken" | "invalid" } | { result: "wait"; wa
 
 /**
  * Creates a session with a fresh code for the browser with `guestId` on the network `networkHash`
- * (auth.ts hashNetwork); retries on the rare code collision. Only this call uses the secret key.
+ * (auth.ts hashNetwork); retries on the rare code collision. `passHash` is this browser's day
+ * pass (auth.ts hashPassCode), if it has one: the database decides whether it still works.
  */
-export async function createSession(hostTokenHash: string, guestId: string, networkHash: string): Promise<StartedSession> {
+export async function createSession(hostTokenHash: string, guestId: string, networkHash: string, passHash: string | null = null): Promise<StartedSession> {
   const client = getSupabaseSecretClient();
   for (let attempt = 0; attempt < CREATE_ATTEMPTS; attempt++) {
     const code = generateSessionCode();
-    const args = { p_code: code, p_host_hash: hostTokenHash, p_guest_id: guestId, p_network: networkHash };
+    const args = { p_code: code, p_host_hash: hostTokenHash, p_guest_id: guestId, p_network: networkHash, p_pass_hash: passHash };
     const answer = await rpc<StartAnswer>("start_session", args, client);
     if (answer.result === "ok") return { code };
     if (answer.result === "wait") return { waitSeconds: answer.waitSeconds };
@@ -121,4 +123,37 @@ export function takeOver(code: string, linkHash: string, newHostTokenHash: strin
 /** Host only: closes the session for good, at once. */
 export function endSession(code: string, hostTokenHash: string | null) {
   return rpc<MutationResult>("end_session", { p_code: code, p_host_hash: hostTokenHash });
+}
+
+// Day passes (ADR 0030). Every call uses the secret key: with the publishable key anyone could
+// read the emails, or send themselves a pass.
+
+export type PassRequestResult = "ok" | "invalid" | "queue_full";
+
+/** Someone asks for a day pass; a repeat while one is waiting is not a second request. */
+export function requestPass(email: string) {
+  return rpc<PassRequestResult>("request_pass", { p_email: email }, getSupabaseSecretClient());
+}
+
+/** Every request and pass still kept, newest first, for the admin page. */
+export async function listPasses(): Promise<PassRecord[]> {
+  return (await rpc<PassRecord[] | null>("list_passes", {}, getSupabaseSecretClient())) ?? [];
+}
+
+export type SendPassAnswer = { result: "ok"; email: string } | { result: "not_found" | "stale" | "invalid" };
+
+/** Records `passHash` as the pass's code and answers where to email it. */
+export function sendPass(id: string, passHash: string) {
+  return rpc<SendPassAnswer>("send_pass", { p_id: id, p_pass_hash: passHash }, getSupabaseSecretClient());
+}
+
+export function declinePass(id: string) {
+  return rpc<"ok" | "not_found" | "stale">("decline_pass", { p_id: id }, getSupabaseSecretClient());
+}
+
+export type RedeemAnswer = { result: "ok"; expiresInSeconds: number } | { result: "not_found" | "expired" };
+
+/** Uses a pass: its first use starts its day. Answers the time it has left. */
+export function redeemPass(passHash: string) {
+  return rpc<RedeemAnswer>("redeem_pass", { p_pass_hash: passHash }, getSupabaseSecretClient());
 }

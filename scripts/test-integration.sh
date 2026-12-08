@@ -53,6 +53,11 @@ echo "• Building and starting the app against it"
 export NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" SUPABASE_SECRET_KEY="$SECRET_KEY"
 SESSION_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')"
 export SESSION_SECRET
+# Day passes (ADR 0030): the tests sign in to /admin with this password, and catch the email the
+# app would send through Resend on a port of their own (tests/integration/pass.test.ts).
+ADMIN_PASSWORD="$(node -e 'console.log(require("crypto").randomBytes(16).toString("hex"))')"
+export ADMIN_PASSWORD RESEND_API_KEY="re_integration" PASS_EMAIL_FROM="YouOke <pass@example.com>"
+export RESEND_API_URL="http://127.0.0.1:${FAKE_RESEND_PORT:-54398}/emails" FAKE_RESEND_PORT="${FAKE_RESEND_PORT:-54398}"
 if curl -s -o /dev/null "http://127.0.0.1:$PORT/"; then
   echo "Port $PORT is already in use; stop what is on it or set INTEGRATION_PORT." >&2
   exit 1

@@ -48,8 +48,13 @@ export type SessionState = {
   hostAwaySeconds: number | null;
   /** Seconds until the session closes if nothing happens; null when archived or not reported. */
   closesInSeconds: number | null;
-  /** Seconds left of the two hours a session lasts at most (migration 0019); null when archived or not reported. */
+  /**
+   * Seconds left before the session reaches its limit: the two hours a session lasts at most
+   * (migration 0019), or the day pass it was started with (migration 0020); null when archived or not reported.
+   */
   limitInSeconds: number | null;
+  /** Started with a day pass (ADR 0030), so it ends with the pass, not after two hours. */
+  onPass: boolean;
 };
 
 export type SearchResult = Pick<QueueItem, "videoId" | "title" | "channel" | "thumbnailUrl" | "durationSeconds">;

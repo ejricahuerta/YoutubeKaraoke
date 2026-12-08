@@ -122,3 +122,81 @@ describe("hashNetwork", () => {
     expect(hashNetwork("198.51.100.7")).not.toBe(hash);
   });
 });
+
+describe("day passes", () => {
+  it("are 8 characters from the session code alphabet, and stored only as a keyed hash", async () => {
+    const { generatePassCode, hashPassCode } = await import("@/lib/server/auth");
+    const { normalizePassCode } = await import("@/lib/domain/pass");
+    const code = generatePassCode();
+    expect(normalizePassCode(code)).toBe(code);
+    expect(hashPassCode(code)).toBe(hashPassCode(code));
+    expect(hashPassCode(code)).not.toContain(code);
+    const hash = hashPassCode(code);
+    vi.stubEnv("SESSION_SECRET", "another-secret-".padEnd(48, "y"));
+    expect(hashPassCode(code)).not.toBe(hash);
+  });
+
+  it("stay in this browser, out of page scripts, no longer than the pass has left", async () => {
+    const { getPassCode, setPassCookie, clearPassCookie, PASS_COOKIE_MAX_AGE } = await import("@/lib/server/auth");
+    expect(await getPassCode()).toBeNull();
+    await setPassCookie("ABCDEFGH", 3600.7);
+    expect(await getPassCode()).toBe("ABCDEFGH");
+    expect(set.mock.calls[0][2]).toMatchObject({ httpOnly: true, sameSite: "lax", maxAge: 3600 });
+    await setPassCookie("ABCDEFGH", PASS_COOKIE_MAX_AGE * 2);
+    expect(set.mock.calls[1][2]).toMatchObject({ maxAge: PASS_COOKIE_MAX_AGE });
+    await clearPassCookie();
+    expect(await getPassCode()).toBeNull();
+  });
+
+  it("ignore a cookie that cannot be a code", async () => {
+    const { getPassCode } = await import("@/lib/server/auth");
+    jar.set("kp", "not a code");
+    expect(await getPassCode()).toBeNull();
+  });
+});
+
+describe("the admin page's sign-in", () => {
+  const PASSWORD = "a-long-admin-password-123";
+
+  it("is off until ADMIN_PASSWORD is set, at 16 characters or more", async () => {
+    const { isAdminConfigured, isAdminPassword } = await import("@/lib/server/auth");
+    vi.stubEnv("ADMIN_PASSWORD", "");
+    expect(isAdminConfigured()).toBe(false);
+    expect(isAdminPassword("")).toBe(false);
+    vi.stubEnv("ADMIN_PASSWORD", "too-short");
+    expect(isAdminConfigured()).toBe(false);
+    expect(isAdminPassword("too-short")).toBe(false);
+    vi.stubEnv("ADMIN_PASSWORD", PASSWORD);
+    expect(isAdminConfigured()).toBe(true);
+  });
+
+  it("takes only the right password", async () => {
+    const { isAdminPassword } = await import("@/lib/server/auth");
+    vi.stubEnv("ADMIN_PASSWORD", PASSWORD);
+    expect(isAdminPassword(PASSWORD)).toBe(true);
+    expect(isAdminPassword(`${PASSWORD}x`)).toBe(false);
+    expect(isAdminPassword(undefined)).toBe(false);
+  });
+
+  it("signs a browser in for 12 hours, until the password changes, and not with a forged cookie", async () => {
+    const { clearAdminCookie, isAdmin, setAdminCookie, ADMIN_COOKIE_MAX_AGE } = await import("@/lib/server/auth");
+    vi.stubEnv("ADMIN_PASSWORD", PASSWORD);
+    const now = Date.parse("2026-12-08T12:00:00Z");
+    expect(await isAdmin(now)).toBe(false);
+    await setAdminCookie(now);
+    expect(set.mock.calls[0][2]).toMatchObject({ httpOnly: true, sameSite: "lax", maxAge: ADMIN_COOKIE_MAX_AGE });
+    expect(await isAdmin(now + 1000)).toBe(true);
+    expect(await isAdmin(now + ADMIN_COOKIE_MAX_AGE * 1000 + 1)).toBe(false);
+
+    const [expires, signature] = jar.get("ka")!.split(".");
+    jar.set("ka", `${Number(expires) + 1000}.${signature}`);
+    expect(await isAdmin(now)).toBe(false);
+    jar.set("ka", `${expires}.${signature}`);
+    vi.stubEnv("ADMIN_PASSWORD", "another-long-admin-password");
+    expect(await isAdmin(now)).toBe(false);
+
+    vi.stubEnv("ADMIN_PASSWORD", PASSWORD);
+    await clearAdminCookie();
+    expect(await isAdmin(now)).toBe(false);
+  });
+});

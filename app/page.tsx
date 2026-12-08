@@ -1,17 +1,19 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { BackToRoom } from "@/components/BackToRoom";
+import { DayPassCard } from "@/components/DayPassCard";
 import { Credit } from "@/components/Credit";
 import { AgreementNotice, LegalLinks } from "@/components/LegalLinks";
 import { Logo } from "@/components/Logo";
 import { RecentSongs } from "@/components/RecentSongs";
 import { RotatingWords } from "@/components/RotatingWords";
 import { startErrorMessage } from "@/lib/domain/messages";
+import { passNotice } from "@/lib/domain/pass";
 import { goodForSentence, HEADLINE_OPENERS, OCCASION_EVERY_MS, OCCASIONS, OPENER_EVERY_MS } from "@/lib/domain/start-page";
 import { normalizeSessionCode, SESSION_CODE_LENGTH } from "@/lib/domain/session-code";
-import { getHostedSessionCodes, getHostTokenHash } from "@/lib/server/auth";
+import { getHostedSessionCodes, getHostTokenHash, getPassCode, hashPassCode } from "@/lib/server/auth";
 import { isPhone } from "@/lib/server/device";
-import { getSessionState } from "@/lib/server/session-store";
+import { getSessionState, redeemPass } from "@/lib/server/session-store";
 import { isSupabaseConfigured } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
@@ -25,14 +27,25 @@ async function hostedSessions() {
   return states.filter((s) => s?.isHost && !s.archived).map((s) => s!);
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string; minutes?: string }> }) {
+/** Seconds left on this screen's day pass (ADR 0030), or null without one that still works. */
+async function dayPassSecondsLeft(): Promise<number | null> {
+  const code = await getPassCode();
+  if (!code) return null;
+  // Already used on this screen, so this starts nothing; it only reads the time left.
+  const answer = await redeemPass(hashPassCode(code)).catch(() => null);
+  return answer?.result === "ok" ? answer.expiresInSeconds : null;
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string; minutes?: string; pass?: string }> }) {
   const configured = isSupabaseConfigured();
   // Set by POST /api/sessions when "Start a session" could not start one.
-  const { error, minutes } = await searchParams;
+  // Set by POST /api/passes after asking for a day pass.
+  const { error, minutes, pass } = await searchParams;
   const startError = startErrorMessage(error, minutes);
   // Phones only join sessions; starting one and the main screen are for big screens.
   const phone = isPhone(await headers());
   const sessions = configured && !phone ? await hostedSessions() : [];
+  const passSecondsLeft = configured && !phone ? await dayPassSecondsLeft() : null;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[70rem] flex-col gap-12 overflow-x-clip px-6 py-8">
@@ -127,6 +140,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               </button>
             </form>
           </section>
+
+          {configured && !phone ? <DayPassCard secondsLeft={passSecondsLeft} notice={passNotice(pass)} /> : null}
         </div>
       </div>
 

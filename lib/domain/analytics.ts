@@ -3,8 +3,8 @@
  * session: anyone holding it can join and add songs, so it never leaves the app in a URL.
  */
 
-/** Pages whose next path segment is a session code. */
-const PAGES_WITH_A_CODE = ["s", "join"];
+/** Pages whose next path segment is a session code, or a day pass code (ADR 0030). */
+const PAGES_WITH_A_CODE = ["s", "join", "pass"];
 
 /**
  * The URL with any session code replaced by "[code]" and the query string and hash dropped

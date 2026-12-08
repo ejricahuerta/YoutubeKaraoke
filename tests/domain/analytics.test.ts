@@ -11,6 +11,11 @@ describe("anonymizeAnalyticsUrl", () => {
     expect(anonymizeAnalyticsUrl("https://youoke.app/join/ABC234/extra")).toBe("https://youoke.app/join/[code]");
   });
 
+  it("replaces a day pass code, which is as good as the pass", () => {
+    expect(anonymizeAnalyticsUrl("https://youoke.app/pass/ABCDEFGH")).toBe("https://youoke.app/pass/[code]");
+    expect(anonymizeAnalyticsUrl("https://youoke.app/pass")).toBe("https://youoke.app/pass");
+  });
+
   it("replaces codes that are not valid too: a typo can still be someone's code", () => {
     expect(anonymizeAnalyticsUrl("https://youoke.app/join/abc23")).toBe("https://youoke.app/join/[code]");
   });

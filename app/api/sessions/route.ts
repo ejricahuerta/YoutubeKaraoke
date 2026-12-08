@@ -1,5 +1,5 @@
-import { clientIp, errorResponse } from "@/lib/server/api";
-import { createHostToken, getOrCreateGuestId, hashHostToken, hashNetwork, setHostCookie } from "@/lib/server/auth";
+import { clientIp, errorResponse, seeOther } from "@/lib/server/api";
+import { createHostToken, getOrCreateGuestId, getPassCode, hashHostToken, hashNetwork, hashPassCode, setHostCookie } from "@/lib/server/auth";
 import { isPhone } from "@/lib/server/device";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/server/rate-limit";
 import { createSession, type StartedSession } from "@/lib/server/session-store";
@@ -7,8 +7,6 @@ import { createSession, type StartedSession } from "@/lib/server/session-store";
 export const dynamic = "force-dynamic";
 
 const SECONDS_PER_MINUTE = 60;
-
-const seeOther = (location: string) => new Response(null, { status: 303, headers: { Location: location } });
 
 /** Starts a session, makes this browser its host, and sends it to the main screen. */
 export async function POST(req: Request) {
@@ -23,7 +21,9 @@ export async function POST(req: Request) {
   let started: StartedSession;
   const token = createHostToken();
   try {
-    started = await createSession(hashHostToken(token), await getOrCreateGuestId(), hashNetwork(clientIp(req.headers)));
+    // A day pass on this browser lifts the two-hour limit and the wait (ADR 0030); the database checks it still works.
+    const pass = await getPassCode();
+    started = await createSession(hashHostToken(token), await getOrCreateGuestId(), hashNetwork(clientIp(req.headers)), pass && hashPassCode(pass));
     if ("code" in started) await setHostCookie(started.code, token);
   } catch (err) {
     console.error("Could not start a session:", err);

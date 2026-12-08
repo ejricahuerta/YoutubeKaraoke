@@ -22,7 +22,10 @@ export default function TermsPage() {
         YouOke lets one screen play karaoke videos from YouTube while guests add songs from their phones. It is free, needs no
         account, and a session closes for good two hours after it started, or sooner: 15 minutes after the main screen was last
         open, or after 30 minutes with nothing playing or queued. After a session runs its full two hours, a new one can be
-        started from the same browser or network 15 minutes later. We may change, limit or stop any part of
+        started from the same browser or network 15 minutes later. A <strong>day pass</strong>, which you can ask for by email
+        and which we send at our discretion, lifts the two-hour limit and the wait for sessions started on the screen you use
+        it on, for 24 hours from its first use; sessions still close when the main screen is gone or nothing is playing. A
+        pass is for you and your own parties: don&apos;t share or sell the code. We may change, limit or stop any part of
         YouOke at any time, with or without notice.
       </p>
 

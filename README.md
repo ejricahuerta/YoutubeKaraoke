@@ -107,6 +107,10 @@ project's environment variables (see `.env.example`). A Vercel production build 
 before migrating if either secret is missing. Set them for Preview too, or sessions
 cannot be started on preview deployments.
 
+To hand out day passes (docs/adr/0030), also set `ADMIN_PASSWORD` (16+ characters),
+`RESEND_API_KEY` and `PASS_EMAIL_FROM` (a sender on a domain verified in Resend), then
+sign in at `/admin` to send or decline requests.
+
 Optionally also set `YOUTUBE_API_KEY` (a YouTube Data API v3 key from Google Cloud).
 Search then falls back to YouTube's official API when the keyless search breaks; without
 it, a broken keyless search means no search. See `docs/adr/0013`.

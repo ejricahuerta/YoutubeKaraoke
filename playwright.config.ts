@@ -25,6 +25,8 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder",
       SUPABASE_SECRET_KEY: "placeholder",
       SESSION_SECRET: "e2e-only-not-a-real-secret-0123456789abcdef",
+      // Turns the admin page on, so its sign-in can be tried (e2e/pass.spec.ts).
+      ADMIN_PASSWORD: "e2e-only-admin-password",
     },
   },
 });
