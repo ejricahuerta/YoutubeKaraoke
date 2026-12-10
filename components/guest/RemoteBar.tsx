@@ -2,7 +2,6 @@
 
 import { freeRemote, sendPlayback } from "@/lib/client/session-api";
 import { failureMessage, isFailure } from "@/lib/domain/messages";
-import { playingLabel } from "@/lib/domain/playback";
 import type { QueueItem } from "@/lib/domain/types";
 import { displayTitle } from "@/lib/domain/video";
 import { IconButton } from "../IconButton";
@@ -51,11 +50,10 @@ export function RemoteBar({
     <div className="mx-2 mb-2 rounded-row bg-stage-100 px-3 py-2">
       <div className="flex items-center gap-2.5">
         <div className="min-w-0 flex-1">
-          <p className="text-[0.6875rem] font-bold uppercase leading-[0.875rem] tracking-[0.1em] text-spotlight">
-            You&apos;re the remote{mainScreenAway ? " · Main screen away" : current ? ` · ${playingLabel(isPlaying)}` : ""}
-          </p>
+          {/* Whether it is playing shows on the play and pause button beside it. */}
+          <p className="truncate text-xs font-semibold leading-4 text-spotlight">You&apos;re the remote</p>
           <p className="truncate text-sm font-semibold leading-5">
-            {current ? `${current.addedBy} · ${displayTitle(current.title)}` : "Nothing playing yet"}
+            {mainScreenAway ? "Main screen away" : current ? displayTitle(current.title) : "Nothing playing yet"}
           </p>
         </div>
         <IconButton label={isPlaying ? "Pause" : "Play"} onClick={() => send(isPlaying ? "pause" : "play")} disabled={!current || mainScreenAway}>

@@ -1,5 +1,7 @@
 /** Rules of the main screen's player that do not need a browser to decide. */
 
+import type { QueueItem } from "./types";
+
 /** How far "forward" jumps, on screen and on a remote's fast-forward key. */
 export const SEEK_STEP_SECONDS = 10;
 /** The pause before each song so the singer can get to the mic. */
@@ -12,9 +14,10 @@ const RESUME_MIN_SECONDS = 5;
 /** What every screen calls the song that is playing now. */
 export const SINGING_LABEL = "Now playing";
 
-/** The label over the current song. */
-export function playingLabel(isPlaying: boolean): string {
-  return isPlaying ? SINGING_LABEL : "Paused";
+/** Who is singing now, said as a sentence: "Maya is singing", "Your song is paused". */
+export function singingLine(current: Pick<QueueItem, "addedBy" | "mine">, isPlaying: boolean): string {
+  if (current.mine) return isPlaying ? "You're singing" : "Your song is paused";
+  return isPlaying ? `${current.addedBy} is singing` : `${current.addedBy}'s song is paused`;
 }
 
 export type HostKeyCommand = "toggle" | "play" | "pause" | "next" | "forward";

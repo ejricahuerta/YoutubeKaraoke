@@ -35,10 +35,9 @@ function UpNextRow({ item, first }: { item: QueueItem; first: boolean }) {
       <Avatar name={item.addedBy} className="h-16 w-16 text-[1.75rem]" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[1.625rem] font-semibold leading-8">{displayTitle(item.title)}</p>
-        <p className="mt-0.5 truncate text-[1.5rem] font-medium leading-[1.875rem] text-ink-muted">
-          {item.addedBy}{duration ? ` · ${duration}` : ""}
-        </p>
+        <p className="mt-0.5 truncate text-[1.5rem] font-medium leading-[1.875rem] text-ink-muted">{item.addedBy}</p>
       </div>
+      {duration ? <span className="shrink-0 text-[1.5rem] font-medium tabular-nums text-ink-faint">{duration}</span> : null}
     </li>
   );
 }
@@ -52,13 +51,10 @@ export function UpNextBanner({ item, remainingSeconds }: { item: QueueItem; rema
     <div className="animate-rise pointer-events-none absolute right-6 top-6 flex w-max max-w-[30rem] items-center gap-3.5 rounded-card bg-stage-000/90 py-3 pl-3 pr-5 shadow-lift">
       <Avatar name={item.addedBy} className="h-12 w-12 shrink-0 text-[1.375rem]" />
       <div className="min-w-0">
-        <p className="text-[1rem] font-bold uppercase leading-5 tracking-[0.1em] text-ink-muted">
-          Up next · <span className="tabular-nums">in {formatDuration(remainingSeconds) || "0:00"}</span>
+        <p className="truncate text-[1.375rem] font-bold leading-7">
+          {item.addedBy} is up in <span className="tabular-nums">{formatDuration(remainingSeconds) || "0:00"}</span>
         </p>
-        <p className="truncate text-[1.375rem] leading-7">
-          <span className="font-bold">{item.addedBy}</span>
-          <span className="font-medium text-ink-muted"> · {displayTitle(item.title)}</span>
-        </p>
+        <p className="truncate text-[1.25rem] font-medium leading-7 text-ink-muted">{displayTitle(item.title)}</p>
       </div>
     </div>
   );

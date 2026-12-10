@@ -29,8 +29,8 @@ test("a guest who is first in line is told to head to the mic", async ({ page })
   await setSingerName(page, "Leo");
   await page.goto(`/join/${CODE}`);
 
-  await page.getByRole("button", { name: /My songs · 1/ }).click();
-  await expect(page.getByText("You're next.")).toBeVisible();
+  await page.getByRole("button", { name: /My songs 1/ }).click();
+  await expect(page.getByText("You're next, head to the mic")).toBeVisible();
   await expect(page.getByText("Starts after this song")).toBeVisible();
 });
 
@@ -39,7 +39,7 @@ test("a guest can remove their own songs but not other people's", async ({ page 
   await setSingerName(page, "Leo");
   await page.goto(`/join/${CODE}`);
 
-  await page.getByRole("button", { name: /Queue · 3/ }).click();
+  await page.getByRole("button", { name: /Queue 3/ }).click();
   await expect(page.getByRole("button", { name: /^Remove Dancing Queen/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Remove Mr. Brightside/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Move / })).toHaveCount(0);
@@ -61,7 +61,7 @@ test("a guest who loses the connection keeps the queue and is told it may be sta
   const api = await mockSession(page, session());
   await setSingerName(page, "Leo");
   await page.goto(`/join/${CODE}`);
-  await page.getByRole("button", { name: /Queue · 3/ }).click();
+  await page.getByRole("button", { name: /Queue 3/ }).click();
   await expect(page.getByText("Mr. Brightside")).toBeVisible();
 
   api.stateFails = true;
@@ -125,13 +125,13 @@ test("a guest's phone buzzes when their song becomes next, and once only", async
   const api = await mockSession(page, session({ queue: waiting }));
   await setSingerName(page, "Leo");
   await page.goto(`/join/${CODE}`);
-  await page.getByRole("button", { name: /My songs · 1/ }).click();
+  await page.getByRole("button", { name: /My songs 1/ }).click();
   await expect(page.getByText("2nd in line")).toBeVisible();
   expect(await buzzes()).toBe(0);
 
   api.state = session({ current: waiting[0], queue: [waiting[1]] });
   await page.clock.fastForward(16_000);
-  await expect(page.getByText("You're next.")).toBeVisible();
+  await expect(page.getByText("You're next, head to the mic")).toBeVisible();
   expect(await buzzes()).toBe(1);
 
   await page.clock.fastForward(16_000); // nothing changed: no second buzz
@@ -139,7 +139,7 @@ test("a guest's phone buzzes when their song becomes next, and once only", async
 
   api.state = session({ current: waiting[1], queue: [] });
   await page.clock.fastForward(16_000);
-  await expect(page.getByText("You're on.")).toBeVisible();
+  await expect(page.getByText("Your song is on!")).toBeVisible();
   expect(await buzzes()).toBe(2);
 });
 
@@ -148,7 +148,7 @@ test("the queue shows what has been sung tonight, and a song can be added again"
   const api = await mockSession(page, session({ played: [sung, song(6, "Leo", "Hello (Karaoke)", true)] }));
   await setSingerName(page, "Leo");
   await page.goto(`/join/${CODE}`);
-  await page.getByRole("button", { name: /Queue · 3/ }).click();
+  await page.getByRole("button", { name: /Queue 3/ }).click();
 
   const history = page.getByRole("region", { name: "Sung tonight" });
   await expect(history.getByText("Wonderwall")).toBeVisible();
@@ -167,7 +167,7 @@ test("search marks a song that was already sung tonight", async ({ page }) => {
 
   await page.getByRole("searchbox").fill("abba");
   await page.getByRole("searchbox").press("Enter");
-  await expect(page.getByText("Sung earlier · Zoë")).toBeVisible();
+  await expect(page.getByText("Zoë sang it earlier")).toBeVisible();
 });
 
 test("a guest with three songs waiting is told before searching, and the server's refusal is explained", async ({ page }) => {
@@ -218,7 +218,7 @@ test("guests are warned when the main screen has been closed for a while", async
   await expect(page.getByText(/main screen is away/)).toHaveCount(0);
 
   api.state = session({ mainScreenAway: true, isPlaying: false, hostAwaySeconds: 300, closesInSeconds: 600 });
-  await page.getByRole("button", { name: /Queue · 3/ }).click(); // any refetch will do; focus is one
+  await page.getByRole("button", { name: /Queue 3/ }).click(); // any refetch will do; focus is one
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(page.getByRole("status").filter({ hasText: "main screen is away, so nothing is playing" })).toContainText("about 10 min");
 });
@@ -237,7 +237,7 @@ test("the guest screen breaks none of the Content-Security-Policy", async ({ pag
   await page.getByRole("searchbox").fill("abba");
   await page.getByRole("searchbox").press("Enter");
   await expect(page.getByText("Result song 8")).toBeVisible();
-  await page.getByRole("button", { name: /Queue · 3/ }).click();
+  await page.getByRole("button", { name: /Queue 3/ }).click();
   await page.getByRole("button", { name: /My songs/ }).click();
   expect(api.cspViolations).toEqual([]);
 });
@@ -280,7 +280,7 @@ test("the first guest to join is the remote: play, pause, skip, remove and reord
   await page.getByRole("button", { name: "Next song" }).click();
   expect(api.sent.at(-1)).toMatchObject({ path: "/playback", body: { action: "next", expectedItemId: song(1, "", "").id } });
 
-  await page.getByRole("button", { name: /Queue · 3/ }).click();
+  await page.getByRole("button", { name: /Queue 3/ }).click();
   await page.getByRole("button", { name: /^Remove Mr. Brightside/ }).click();
   expect(api.sent.at(-1)).toMatchObject({ method: "DELETE", path: `/queue/${song(3, "", "").id}` });
   await page.getByRole("button", { name: "Play Valerie next" }).click();
@@ -314,7 +314,7 @@ test("whoever added the song that is playing can skip it", async ({ page }) => {
   expect(api.sent.at(-1)).toMatchObject({ method: "POST", path: "/playback", body: { action: "next", expectedItemId: mine.id } });
 
   // On the Queue tab too, where the song being sung heads the list.
-  await page.getByRole("button", { name: /Queue · 3/ }).click();
+  await page.getByRole("button", { name: /Queue 3/ }).click();
   await expect(page.getByRole("button", { name: "Skip your song" })).toBeVisible();
 });
 
@@ -324,7 +324,7 @@ test("nobody else is offered a skip", async ({ page }) => {
   await page.goto(`/join/${CODE}`);
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByRole("button", { name: "Skip your song" })).toHaveCount(0);
-  await page.getByRole("button", { name: /Queue · 3/ }).click();
+  await page.getByRole("button", { name: /Queue 3/ }).click();
   await expect(page.getByRole("button", { name: "Skip your song" })).toHaveCount(0);
 });
 

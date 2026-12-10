@@ -66,6 +66,21 @@ forget every guest's name, so they stay.
 - **Small before clever.** Three similar lines are fine. Extract when there is a
   third copy or when the extracted piece is worth testing alone.
 
+## Look
+
+Each of these is fine once, but piled together they make a screen look machine-made.
+`tests/look.test.ts` fails on the first four.
+
+- **No small all-caps labels** over headings. A label is sentence case in plain weight
+  (`LABEL` in `components/host/styles.ts` on the main screen). Session codes may be in capitals.
+- **No middle dots between words.** Use space and alignment (singer on the left, length on
+  the right) or a real sentence: "Maya is singing", "Zoë sang it earlier"
+  (`singingLine`, `placeLine` in `lib/domain`).
+- **No pulsing dots, no blurred glows.**
+- **Headlines are sentences**, not stacks of one- or two-word fragments ("Scan. Pick. Sing."),
+  and only the start page's pun gets a word in a second colour.
+- **No numbered steps** where one sentence will do, and **no card inside a card**.
+
 ## Tests
 
 Work test-first:

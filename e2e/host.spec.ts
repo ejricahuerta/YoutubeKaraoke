@@ -7,7 +7,7 @@ test("before the first song the main screen shows how to join", async ({ page })
   await mockSession(page, hosting({ current: null, queue: [] }));
   await page.goto(`/s/${CODE}`);
 
-  await expect(page.getByRole("heading", { name: "Scan. Pick. Sing." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Who's singing first?" })).toBeVisible();
   await expect(page.getByText(CODE).first()).toBeVisible();
   await expect(page.getByRole("img", { name: "QR code to join this karaoke session" }).first()).toBeVisible();
 });

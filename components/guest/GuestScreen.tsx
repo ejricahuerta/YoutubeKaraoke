@@ -8,7 +8,7 @@ import { addSong, sendPlayback } from "@/lib/client/session-api";
 import { useRoom } from "@/lib/client/use-room";
 import { useSessionState } from "@/lib/client/use-session-state";
 import { countSongs, formatWait } from "@/lib/domain/format";
-import { playingLabel } from "@/lib/domain/playback";
+import { singingLine } from "@/lib/domain/playback";
 import { failureMessage, isFailure, mainScreenGoneNotice, timeLimitNotice } from "@/lib/domain/messages";
 import { guestLineup, songOf, turnAlertKey, waitSeconds } from "@/lib/domain/queue";
 import type { QueueItem, SearchResult } from "@/lib/domain/types";
@@ -148,10 +148,11 @@ function GuestRoom({ code, onEnded, onLeave }: { code: string; onEnded: () => vo
   const wait = (index: number) => formatWait(waitSeconds(current, queue, index));
   const turnBanner = <TurnBanner onNow={onNow} next={next} hasCurrent={!!current} />;
 
-  const tabs: [Tab, string, ReactNode][] = [
-    ["search", "Search", <SearchIcon key="i" />],
-    ["queue", `Queue · ${queue.length}`, <QueueIcon key="i" />],
-    ["mine", `My songs · ${songCount}`, <MicIcon key="i" className="h-5 w-5" />],
+  // Each tab: its label, its icon, and how many songs it holds, if it counts them.
+  const tabs: [Tab, string, ReactNode, number | null][] = [
+    ["search", "Search", <SearchIcon key="i" />, null],
+    ["queue", "Queue", <QueueIcon key="i" />, queue.length],
+    ["mine", "My songs", <MicIcon key="i" className="h-5 w-5" />, songCount],
   ];
 
   return (
@@ -191,8 +192,8 @@ function GuestRoom({ code, onEnded, onLeave }: { code: string; onEnded: () => vo
           <>
             {isTurnSoon(onNow, next) ? turnBanner : next ? <NextSongCard next={next} wait={wait(next.index)} /> : null}
             {queue.length > 0 ? (
-              <p className="px-1 pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-ink-muted">
-                {countSongs(queue.length)} waiting · {wait(queue.length)}
+              <p className="px-1 pb-1.5 text-sm font-semibold text-ink-muted">
+                {countSongs(queue.length)} waiting, {wait(queue.length)}
               </p>
             ) : null}
             <div className="-mx-2">
@@ -236,10 +237,8 @@ function GuestRoom({ code, onEnded, onLeave }: { code: string; onEnded: () => vo
         <div className="mx-2 mb-2 flex items-center gap-2.5 rounded-row bg-stage-100 px-3 py-2">
           <Avatar name={current.addedBy} className="h-8 w-8 text-sm" />
           <div className="min-w-0 flex-1">
-            <p className="text-[0.6875rem] font-bold uppercase leading-[0.875rem] tracking-[0.1em] text-spotlight">
-              {playingLabel(state.isPlaying)}
-            </p>
-            <p className="truncate text-sm font-semibold leading-5">{current.addedBy} · {displayTitle(current.title)}</p>
+            <p className="truncate text-xs font-semibold leading-4 text-spotlight">{singingLine(current, state.isPlaying)}</p>
+            <p className="truncate text-sm font-semibold leading-5">{displayTitle(current.title)}</p>
           </div>
           {current.mine && !state.mainScreenAway ? <SkipOwnSongButton onSkip={() => skipOwnSong(current.id)} /> : null}
         </div>
@@ -248,7 +247,7 @@ function GuestRoom({ code, onEnded, onLeave }: { code: string; onEnded: () => vo
       <InviteSheet code={code} joinUrl={origin ? `${origin}/join/${code}` : ""} open={inviting} onClose={() => setInviting(false)} />
 
       <nav aria-label="Sections" className="flex border-t border-line bg-stage-100 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5">
-        {tabs.map(([id, label, icon]) => (
+        {tabs.map(([id, label, icon, count]) => (
           <button
             key={id}
             type="button"
@@ -261,7 +260,10 @@ function GuestRoom({ code, onEnded, onLeave }: { code: string; onEnded: () => vo
             <span className={`grid h-[1.875rem] w-14 place-items-center rounded-full transition ${tab === id ? "bg-ink text-stage-000" : ""}`}>
               {icon}
             </span>
-            {label}
+            <span>
+              {label}
+              {count !== null ? <> <span className="tabular-nums text-ink-faint">{count}</span></> : null}
+            </span>
           </button>
         ))}
       </nav>
@@ -284,12 +286,7 @@ function NowRow({ current, playing, onSkip }: { current: QueueItem; playing: boo
     <SongRow
       leading={<Avatar name={current.addedBy} />}
       title={displayTitle(current.title)}
-      subtitle={
-        <>
-          <span className="text-spotlight">{playingLabel(playing)}</span> ·{" "}
-          {current.mine ? <span className="text-ink">You</span> : current.addedBy}
-        </>
-      }
+      subtitle={<span className="text-spotlight">{singingLine(current, playing)}</span>}
       className="mb-0.5 bg-stage-200 pl-3"
       actions={current.mine && onSkip ? <SkipOwnSongButton onSkip={() => onSkip(current.id)} /> : undefined}
     />

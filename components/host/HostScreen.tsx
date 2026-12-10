@@ -10,7 +10,7 @@ import { useSessionState } from "@/lib/client/use-session-state";
 import { formatDuration } from "@/lib/domain/format";
 import { failureMessage, idleNotice, isFailure, timeLimitNotice } from "@/lib/domain/messages";
 import { micStatusMessage } from "@/lib/domain/microphone";
-import { clampVolume, playingLabel, SEEK_STEP_SECONDS, upNextBannerVisible, type HostKeyCommand } from "@/lib/domain/playback";
+import { clampVolume, SEEK_STEP_SECONDS, singingLine, upNextBannerVisible, type HostKeyCommand } from "@/lib/domain/playback";
 import type { QueueItem } from "@/lib/domain/types";
 import { displayTitle } from "@/lib/domain/video";
 import { Avatar } from "../Avatar";
@@ -27,7 +27,6 @@ import { MicrophonePanel } from "./MicrophonePanel";
 import { Player, savedPosition, type PlayerHandle, type Progress } from "./Player";
 import { SettingsMenu } from "./SettingsMenu";
 import { SingerIntro } from "./SingerIntro";
-import { OVERLINE } from "./styles";
 import { SeekBar, TransportControls } from "./TransportControls";
 import { UpNextBanner, UpNextList } from "./UpNext";
 import { useHostKeys } from "./use-host-keys";
@@ -349,16 +348,14 @@ export function HostScreen({ code, takeover }: { code: string; takeover?: string
         {current || !isHost ? (
         <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-4 lg:min-h-[9rem]">
           <div className="min-w-0 flex-1 basis-[24rem]">
-            <p className={`${OVERLINE} ${current && playing && !intro ? "text-spotlight" : "text-ink-muted"}`}>
-              {current ? (intro ? "Up next" : playingLabel(playing)) : "Nothing playing"}
-            </p>
-            <h2 className="mt-2.5 line-clamp-2 font-display text-[2.75rem] font-bold leading-[1.05] tracking-tight" title={current?.title}>
+            <h2 className="line-clamp-2 font-display text-[2.75rem] font-bold leading-[1.05] tracking-tight" title={current?.title}>
               {current ? displayTitle(current.title) : "Waiting for the first song"}
             </h2>
             {current ? (
               <span className="mt-2.5 inline-flex items-center gap-3 rounded-full bg-stage-200 py-1.5 pl-1.5 pr-6 text-[1.625rem] font-semibold">
                 <Avatar name={current.addedBy} className="h-11 w-11 text-[1.375rem]" />
-                {current.addedBy}
+                {/* Read across the room, so always the singer's name, never "you". */}
+                {intro ? `${current.addedBy} is up next` : singingLine({ addedBy: current.addedBy, mine: false }, playing)}
               </span>
             ) : (
               <p className="mt-2 text-[1.5rem] font-medium text-ink-muted">The first song added starts right away.</p>
@@ -475,10 +472,9 @@ export function HostScreen({ code, takeover }: { code: string; takeover?: string
             <Avatar name={picked.addedBy} className="h-16 w-16 text-[1.75rem]" />
             <div className="min-w-0">
               <p className="truncate text-[1.75rem] font-semibold">{displayTitle(picked.title)}</p>
-              <p className="mt-0.5 text-[1.5rem] font-medium text-ink-muted">
-                {picked.addedBy}{formatDuration(picked.durationSeconds) ? ` · ${formatDuration(picked.durationSeconds)}` : ""}
-              </p>
+              <p className="mt-0.5 text-[1.5rem] font-medium text-ink-muted">{picked.addedBy}</p>
             </div>
+            <span className="ml-auto shrink-0 text-[1.5rem] font-medium tabular-nums text-ink-faint">{formatDuration(picked.durationSeconds)}</span>
           </div>
           <p className="text-[1.75rem] font-medium leading-9 text-ink-muted">
             “{displayTitle(current.title)}” stops now, and {picked.addedBy} is up.

@@ -6,7 +6,7 @@ import type { QueueItem } from "@/lib/domain/types";
 import { displayTitle } from "@/lib/domain/video";
 import { Avatar } from "../Avatar";
 import { PlayIcon } from "../Icons";
-import { OVERLINE } from "./styles";
+import { LABEL } from "./styles";
 
 /** How many singers after this one the intro names. */
 const THEN_SINGERS = 3;
@@ -51,11 +51,11 @@ export function SingerIntro({
           <Avatar name={item.addedBy} className="absolute inset-[2.25rem] font-display text-[7rem] font-extrabold" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className={`${OVERLINE} text-spotlight`} role="timer">Up next · starts in {Math.max(0, left)}</p>
-          <h1 className="mt-5 font-display text-[7rem] font-extrabold leading-[0.92] tracking-[-0.03em] [overflow-wrap:anywhere]">
+          <h1 className="font-display text-[7rem] font-extrabold leading-[0.92] tracking-[-0.03em] [overflow-wrap:anywhere]">
             {item.addedBy},<br />you&apos;re up!
           </h1>
           <p className="mt-6 line-clamp-2 font-display text-[2.5rem] font-bold leading-[1.1] tracking-tight text-ink-muted">{displayTitle(item.title)}</p>
+          <p className="mt-5 text-[1.75rem] font-semibold tabular-nums text-spotlight" role="timer">Starts in {Math.max(0, left)}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
@@ -77,7 +77,7 @@ export function SingerIntro({
         </div>
         {then.length > 0 ? (
           <div className="flex min-w-0 items-center gap-4 text-[1.625rem] font-semibold">
-            <span className={`${OVERLINE} text-ink-muted`}>Then</span>
+            <span className={`${LABEL} shrink-0 text-ink-muted`}>After {item.addedBy}</span>
             {then.slice(0, THEN_SINGERS).map((q) => (
               <span key={q.id} className="flex min-w-0 items-center gap-3">
                 <Avatar name={q.addedBy} className="h-12 w-12 text-[1.375rem]" />

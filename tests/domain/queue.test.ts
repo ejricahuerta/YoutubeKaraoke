@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropAfterId, guestLineup, songLimitReached, songOf, turnAlertKey, waitSeconds, whereInSession } from "@/lib/domain/queue";
+import { dropAfterId, guestLineup, placeLine, songLimitReached, songOf, turnAlertKey, waitSeconds, whereInSession } from "@/lib/domain/queue";
 import type { QueueItem } from "@/lib/domain/types";
 
 describe("waitSeconds", () => {
@@ -156,5 +156,16 @@ describe("songLimitReached", () => {
 
   it("counts other people by name, ignoring case and spaces", () => {
     expect(songLimitReached(item("now", "Maya"), [item("a", " maya "), ...mine])).toBe(false);
+  });
+});
+
+describe("placeLine", () => {
+  it("says where a search result already is, in a sentence", () => {
+    expect(placeLine({ place: "singing", by: "Maya", mine: false })).toBe("Maya is singing it now");
+    expect(placeLine({ place: "singing", by: "Leo", mine: true })).toBe("You're singing it now");
+    expect(placeLine({ place: "queued", by: "Sam", mine: false })).toBe("Sam has it in the queue");
+    expect(placeLine({ place: "queued", by: "Leo", mine: true })).toBe("You have it in the queue");
+    expect(placeLine({ place: "sung", by: "Zoë", mine: false })).toBe("Zoë sang it earlier");
+    expect(placeLine({ place: "sung", by: "Leo", mine: true })).toBe("You sang it earlier");
   });
 });

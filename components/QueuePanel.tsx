@@ -98,11 +98,11 @@ export function QueuePanel({
               leading={<Avatar name={item.addedBy} />}
               title={displayTitle(item.title)}
               subtitle={
-                <>
-                  <span className="tabular-nums">{index + 1}</span> ·{" "}
-                  {mine ? <span className="text-ink">You</span> : item.addedBy}
-                  {duration ? ` · ${duration}` : ""}
-                </>
+                <span className="flex gap-3">
+                  <span className="tabular-nums text-ink-faint">{index + 1}</span>
+                  <span className="min-w-0 truncate">{mine ? <span className="text-ink">You</span> : item.addedBy}</span>
+                  {duration ? <span className="tabular-nums text-ink-faint">{duration}</span> : null}
+                </span>
               }
               className={`pl-3 ${mine ? "bg-stage-100" : canControl ? "hover:bg-stage-200" : ""}`}
               actions={

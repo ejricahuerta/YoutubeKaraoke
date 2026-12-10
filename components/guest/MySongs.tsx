@@ -25,7 +25,7 @@ export function MySongs({
     <>
       {hasSongs ? (
         <section>
-          <h2 className="px-1 pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-ink-muted">Your songs tonight</h2>
+          <h2 className="px-1 pb-1.5 text-sm font-semibold text-ink-muted">Your songs tonight</h2>
           <ul className="-mx-2 space-y-0.5">
             {onNow ? (
               <li>

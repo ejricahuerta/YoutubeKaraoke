@@ -10,7 +10,7 @@ export function SungTonight({ played, onSingAgain }: { played: QueueItem[]; onSi
   if (played.length === 0) return null;
   return (
     <section aria-labelledby="sung-tonight" className="mt-5">
-      <h2 id="sung-tonight" className="px-1 pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-ink-muted">
+      <h2 id="sung-tonight" className="px-1 pb-1.5 text-sm font-semibold text-ink-muted">
         Sung tonight
       </h2>
       <ol className="-mx-2 space-y-0.5">
