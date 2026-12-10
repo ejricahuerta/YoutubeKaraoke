@@ -67,6 +67,14 @@ export function whereInSession(videoId: string, current: QueueItem | null, queue
   );
 }
 
+/** Where a video already is, said as a sentence under a search result. */
+export function placeLine({ place, by, mine }: SessionPlace): string {
+  const who = mine ? "You" : by;
+  if (place === "singing") return mine ? "You're singing it now" : `${by} is singing it now`;
+  if (place === "queued") return `${who} ${mine ? "have" : "has"} it in the queue`;
+  return `${who} sang it earlier`;
+}
+
 /** The video behind a queue item, as adding it again needs it. */
 export function songOf({ videoId, title, channel, thumbnailUrl, durationSeconds }: QueueItem): SearchResult {
   return { videoId, title, channel, thumbnailUrl, durationSeconds };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampVolume, hostKeyCommand, INTRO_SECONDS, playingLabel, resumePosition, SINGING_LABEL, upNextBannerVisible } from "@/lib/domain/playback";
+import { clampVolume, hostKeyCommand, INTRO_SECONDS, resumePosition, singingLine, upNextBannerVisible } from "@/lib/domain/playback";
 
 describe("hostKeyCommand", () => {
   it("maps media keys wherever the focus is", () => {
@@ -67,14 +67,15 @@ describe("upNextBannerVisible", () => {
   });
 });
 
-describe("playingLabel", () => {
-  it("says now playing while the song plays", () => {
-    expect(playingLabel(true)).toBe(SINGING_LABEL);
-    expect(SINGING_LABEL).toBe("Now playing");
+describe("singingLine", () => {
+  it("names who is singing in a sentence", () => {
+    expect(singingLine({ addedBy: "Maya", mine: false }, true)).toBe("Maya is singing");
+    expect(singingLine({ addedBy: "Leo", mine: true }, true)).toBe("You're singing");
   });
 
-  it("says paused while the song is paused", () => {
-    expect(playingLabel(false)).toBe("Paused");
+  it("says the song is paused", () => {
+    expect(singingLine({ addedBy: "Maya", mine: false }, false)).toBe("Maya's song is paused");
+    expect(singingLine({ addedBy: "Leo", mine: true }, false)).toBe("Your song is paused");
   });
 });
 

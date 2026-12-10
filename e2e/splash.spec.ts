@@ -24,7 +24,7 @@ test("the main screen shows the animated YouOke splash until the session arrives
   expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
 
   release();
-  await expect(page.getByRole("heading", { name: "Scan. Pick. Sing." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Who's singing first?" })).toBeVisible();
   await expect(splash(page)).toHaveCount(0);
 });
 
@@ -39,7 +39,7 @@ test.describe("on a phone", () => {
 
     await expect(splash(page)).toBeVisible();
     release();
-    await expect(page.getByRole("button", { name: /Queue · 3/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Queue 3/ })).toBeVisible();
     await expect(splash(page)).toHaveCount(0);
   });
 });

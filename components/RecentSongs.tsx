@@ -111,7 +111,7 @@ export function RecentSongs() {
 function SongName({ song }: { song: RecentSong }) {
   return (
     <p className="flex max-w-[16rem] items-center gap-2 whitespace-nowrap text-base font-semibold text-ink">
-      <NoteIcon className="h-6 w-6 shrink-0 text-[var(--spark)] drop-shadow-[0_0_0.5rem_var(--spark)]" />
+      <NoteIcon className="h-6 w-6 shrink-0 text-[var(--spark)]" />
       <span className="truncate">{displayTitle(song.title)}</span>
     </p>
   );

@@ -42,7 +42,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       <div className="flex flex-1 flex-wrap items-center gap-x-16 gap-y-12">
         <div className="min-w-0 flex-[999_1_26rem]">
           <h1 className="font-display text-[clamp(3rem,7vw,6rem)] font-extrabold leading-[0.92] tracking-[-0.03em]">
-            {phone ? <>Find the code, <span className="text-encore">then sing.</span></> : (
+            {phone ? "Find the code, then sing." : (
               <>
                 {/* The question rolls on its own line; screen readers get the first one, so the pun reads the same every time. */}
                 <span className="sr-only">{HEADLINE_OPENERS[0]}</span>{" "}
@@ -88,7 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           {configured ? <RecentSongs /> : null}
           {sessions.length > 0 ? (
             <section className="rounded-card bg-stage-100 p-6">
-              <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-muted">
+              <h2 className="text-lg font-semibold">
                 {sessions.length === 1 ? "Your session on this screen" : "Your sessions on this screen"}
               </h2>
               <ul className="mt-3 space-y-2">
@@ -97,7 +97,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                     <Link href={`/s/${s.code}`} className="flex items-center gap-4 rounded-row bg-stage-200 px-4 py-3 transition hover:bg-stage-300">
                       <span className="font-mono text-xl tracking-[0.14em]">{s.code}</span>
                       <span className="min-w-0 flex-1 truncate text-sm text-ink-muted">
-                        {s.current ? s.current.title : "Nothing playing"} · {s.queue.length} queued
+                        {s.current ? s.current.title : "Nothing playing"}, {s.queue.length} queued
                       </span>
                       <span className="text-[0.9375rem] font-bold text-encore">Resume</span>
                     </Link>
@@ -108,8 +108,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           ) : null}
 
           <section className="rounded-card bg-stage-100 p-6">
-            <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-muted">
-              {phone ? "Session code" : "Joining a party?"}
+            <h2 className="text-lg font-semibold">
+              {phone ? "Session code" : "Got a session code?"}
             </h2>
             <form action="/join" method="get" className="mt-3 flex flex-wrap gap-2">
               <input

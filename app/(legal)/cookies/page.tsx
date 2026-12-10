@@ -24,7 +24,7 @@ export default function CookiesPage() {
       <div className="mt-4 overflow-x-auto rounded-card border border-line">
         <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
           <caption className="sr-only">Cookies and storage YouOke sets</caption>
-          <thead className="bg-stage-100 text-xs uppercase tracking-[0.08em] text-ink-faint">
+          <thead className="bg-stage-100 text-sm font-semibold text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Name</th>
               <th scope="col" className="px-4 py-3">Type</th>

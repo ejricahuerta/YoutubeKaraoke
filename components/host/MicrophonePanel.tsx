@@ -17,7 +17,7 @@ import {
   type MicSettings,
 } from "@/lib/domain/microphone";
 import { MicIcon } from "../Icons";
-import { OVERLINE } from "./styles";
+import { LABEL } from "./styles";
 
 /** Marks the controls that up and down move between, as in the Settings menu. */
 const ITEM_ATTRIBUTE = "data-mic-item";
@@ -117,7 +117,7 @@ export function MicrophonePanel({ mic, onClose }: { mic: Microphone; onClose: ()
             ) : null}
 
             <label className="flex flex-col gap-2">
-              <span className={`${OVERLINE} text-ink-muted`}>Input</span>
+              <span className={`${LABEL} text-ink-muted`}>Input</span>
               <select
                 {...item}
                 value={settings.deviceId ?? ""}
@@ -163,7 +163,7 @@ export function MicrophonePanel({ mic, onClose }: { mic: Microphone; onClose: ()
               )}
             </div>
 
-            <h3 className={`${OVERLINE} mt-2 text-ink-muted`}>Delay and clean-up</h3>
+            <h3 className={`${LABEL} mt-2 text-ink-muted`}>Delay and clean-up</h3>
             <Switch
               item={item}
               label="Low latency"
@@ -209,7 +209,7 @@ export function MicrophonePanel({ mic, onClose }: { mic: Microphone; onClose: ()
           </section>
 
           <section className="flex flex-col gap-5">
-            <h3 className={`${OVERLINE} text-ink-muted`}>Sound</h3>
+            <h3 className={`${LABEL} text-ink-muted`}>Sound</h3>
             <Slider item={item} label="Mic volume" settings={settings} field="micVolume" change={change} />
             <Slider item={item} label="Echo" settings={settings} field="echoLevel" change={change} />
             <Slider

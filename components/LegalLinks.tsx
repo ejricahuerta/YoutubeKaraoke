@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LEGAL_PAGES } from "@/lib/domain/legal";
 
-/** Terms · Privacy · Cookies. `newTab` keeps a guest's session open while they read. */
+/** Links to the terms, privacy policy and cookie policy. `newTab` keeps a guest's session open while they read. */
 export function LegalLinks({ className = "", newTab = false }: { className?: string; newTab?: boolean }) {
   return (
     <nav aria-label="Legal" className={className}>

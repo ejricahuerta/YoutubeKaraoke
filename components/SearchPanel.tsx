@@ -4,8 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useExpiringState } from "@/lib/client/browser-hooks";
 import { addSong, searchSongs } from "@/lib/client/session-api";
 import { failureMessage } from "@/lib/domain/messages";
-import { SINGING_LABEL } from "@/lib/domain/playback";
-import { songLimitReached, whereInSession } from "@/lib/domain/queue";
+import { placeLine, songLimitReached, whereInSession } from "@/lib/domain/queue";
 import { MAX_WAITING_SONGS } from "@/lib/domain/singers";
 import type { QueueItem, SearchKind, SearchResult } from "@/lib/domain/types";
 import { CheckIcon, PlusIcon, SearchIcon } from "./Icons";
@@ -87,9 +86,7 @@ export function SearchPanel({
   function placement(videoId: string) {
     const found = whereInSession(videoId, current, queue, played);
     if (!found) return null;
-    const who = found.mine ? "You" : found.by;
-    if (found.place === "singing") return <span className="text-spotlight">{SINGING_LABEL} · {found.by}</span>;
-    return <>{found.place === "queued" ? "In queue" : "Sung earlier"} · {who}</>;
+    return <span className={found.place === "singing" ? "text-spotlight" : ""}>{placeLine(found)}</span>;
   }
 
   return (
