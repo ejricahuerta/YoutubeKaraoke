@@ -63,6 +63,10 @@ app/                    Routes only: pages and API route handlers
   api/search            GET   search YouTube (needs a live session code)
   api/csp-report        POST  browsers report what the Content-Security-Policy would block
   api/recent-songs      GET   songs sung lately in any session, for the start page (titles from YouTube)
+  api/passes            POST  ask for a day pass by email (ADR 0030)
+    redeem              POST  use a day pass on this screen
+  api/admin/sign-in     POST  the operator signs in to /admin; sign-out, POST
+  api/admin/passes/[id] POST  send or decline a day pass (operator)
   api/sessions          POST  start a session
   api/sessions/[code]   GET   session state, PATCH settings (host), DELETE end it (host)
     remote              POST  take a freed remote, DELETE free it (host or remote)
@@ -74,6 +78,7 @@ app/                    Routes only: pages and API route handlers
   s/[code]              Host screen
   join/[code]           Guest screen
   (legal)/              Terms, privacy policy and cookie policy: /terms, /privacy, /cookies
+  (plain)/              /pass and /pass/CODE (use a day pass), /admin (send them)
 components/             React components shared by both screens
   host/                 Only on the host screen
   guest/                Only on the guest screen
@@ -123,24 +128,27 @@ Record: [0011 layered lib](adr/0011-layered-lib.md).
 
 ## Data
 
-Two tables in the `karaoke` schema:
+Three tables in the `karaoke` schema:
 
 - `sessions`: `code`, `host_token_hash`, `started_by` (guest id of the browser that started
   it), `started_from` (keyed hash of its network, [0026](adr/0026-server-only-session-start.md)), `current_item_id`, `is_playing`, `created_at` (the session's two hours count from it),
-  `last_active_at`, `host_seen_at` (last poll from the main screen), `archived_at`.
+  `last_active_at`, `host_seen_at` (last poll from the main screen), `archived_at`, and
+  `pass_until` when it was started with a day pass ([0030](adr/0030-day-passes.md)).
 - `queue_items`: one row per added song with `status` `queued` → `playing` → `played`
   (with `played_at` set when it finishes),
   a floating-point `position` for ordering, the singer's name, the adder's guest id, and
   `singer`, who takes turns (`guest:<id>`, or `name:<name>` for songs the main screen adds).
   With 3 or more singers, `add_item` places each new song by turns (ADR 0016), unless the
   session's `take_turns` is off; `move_item` can still put a song anywhere.
+- `passes`: day pass requests and passes: `email`, `status` `requested` → `sent` or `declined`,
+  `pass_hash` (keyed hash of the code), `redeemed_at` and `expires_at` from its first use.
 
 Neither table can be read or written directly: row level security is on with no
-policies. The fourteen public functions are the whole API of the database:
+policies. The fourteen public functions, and six the secret key alone may call, are the whole API of the database:
 
 | Function | Called by | Answers |
 | --- | --- | --- |
-| `start_session(code, host_hash, guest_id, network)` | `POST /api/sessions`, with the secret key: the only function the publishable key cannot call ([0026](adr/0026-server-only-session-start.md)) | `{ result }`: `ok`, `taken` (the code is in use), `invalid`, or `wait` with `waitSeconds` after a session from this browser or network ran its full two hours ([0025](adr/0025-sessions-last-an-hour.md), [0029](adr/0029-sessions-last-two-hours.md)) |
+| `start_session(code, host_hash, guest_id, network, pass_hash)` | `POST /api/sessions`, with the secret key ([0026](adr/0026-server-only-session-start.md)); a live day pass lifts the length limit and the wait ([0030](adr/0030-day-passes.md)). The four-argument form, without a pass, stays until a later migration | `{ result }`: `ok`, `taken` (the code is in use), `invalid`, or `wait` with `waitSeconds` after a session from this browser or network ran its full two hours ([0025](adr/0025-sessions-last-an-hour.md), [0029](adr/0029-sessions-last-two-hours.md)) |
 | `get_state(code, host_hash, guest_id)` | `GET /api/sessions/[code]`, search, start page | The `SessionState` JSON (current song, queue, and the last 50 sung), or null |
 | `add_item(...)` | `POST .../queue` | a result code |
 | `remove_item(code, item_id, host_hash, guest_id)` | `DELETE .../queue/[id]` | a result code |
@@ -153,6 +161,7 @@ policies. The fourteen public functions are the whole API of the database:
 | `start_handoff(code, guest_id, link_hash)` | `POST .../handoff` | a result code |
 | `take_over(code, link_hash, new_host_hash)` | `POST .../host` | a result code |
 | `end_session(code, host_hash)` | `DELETE /api/sessions/[code]` | a result code |
+| `request_pass(email)`, `list_passes()`, `send_pass(id, pass_hash)`, `decline_pass(id)`, `redeem_pass(pass_hash)` | The day pass routes and pages, with the secret key only ([0030](adr/0030-day-passes.md)) | `ok`, `invalid`, `queue_full`; the passes; `{ result, email }`; a result code; `{ result, expiresInSeconds }` |
 | `recently_played()` | `GET /api/recent-songs` | Video ids of songs finished in the last day, in any session, newest first, at most 24 ([0021](adr/0021-recently-sung-songs-on-the-start-page.md)) |
 
 Result codes are `ok`, `stale`, `not_found`, `forbidden`, `invalid`, `queue_full`, `guest_limit`,
@@ -171,6 +180,10 @@ There are no accounts ([0004](adr/0004-anonymous-cookie-identity.md)).
 - **Guest**: every browser gets a random id in the httpOnly cookie `kg`, signed with
   `SESSION_SECRET` so it cannot be edited ([0026](adr/0026-server-only-session-start.md)). It marks
   which queued songs are "mine" and may be removed by that browser.
+- **Day pass**: a screen that used one keeps its code in the httpOnly cookie `kp` until the pass
+  ends; the database stores only a keyed hash of it ([0030](adr/0030-day-passes.md)).
+- **Operator**: whoever signs in at `/admin` with `ADMIN_PASSWORD`, held in the signed httpOnly
+  cookie `ka` for 12 hours. The only role with a password; it sends and declines day passes.
 - **Singer name**: typed on the phone, kept in localStorage, sent with each add. It
   is a label, not an identity.
 - **Room**: a guest's browser is in one room at a time, kept in localStorage next to the
@@ -227,11 +240,12 @@ measuring it: [windows/README.md](../windows/README.md).
 | Waiting songs per guest | 3, only once 3 or more people have songs on the list; never for the main screen | `add_item`; mirrored in `lib/domain/singers.ts` |
 | Singer name | 40 chars | `add_item`; mirrored in `lib/domain/singers.ts` |
 | Search query | 120 chars | `lib/domain/video.ts` |
-| Session length | 2 hours from its start, whatever is happening | `max_length()` (used by `closes_at`, `get_state`) |
+| Session length | 2 hours from its start, whatever is happening; until its day pass ends, if later | `max_length()`, `ends_at()` (used by `closes_at`, `get_state`) |
+| Day pass | 24 h from its first use; requests and passes kept 30 days; at most 500 requests waiting | `pass_length()`, `pass_kept_for()`, `max_waiting_requests()` |
 | Wait before the same browser or network starts again, after a session that ran its full two hours | 15 min | `restart_after()` (used by `start_session`) |
 | Inactivity before archive | 15 min | `idle_limit()` (used by `check_archived`, `cleanup`, `get_state`) |
 | Archive kept for | 24 h | `cleanup` |
-| Requests per minute | search 40/IP, start 10/IP, add 30/guest | `lib/server/rate-limit.ts` ([0010](adr/0010-in-memory-limits-and-caches.md)) |
+| Requests per minute | search 40/IP, start 10/IP, add 30/guest, day pass request 5/IP, use 10/IP, admin sign-in 5/IP | `lib/server/rate-limit.ts` ([0010](adr/0010-in-memory-limits-and-caches.md)) |
 
 ## Testing
 

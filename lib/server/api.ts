@@ -21,6 +21,20 @@ export function resultResponse(result: MutationResult): Response {
   return Response.json(status === 200 ? { ok: true, result } : { ok: false, error: result }, { status });
 }
 
+/** After a plain form post: sends the browser on to `location`, as a GET. */
+export function seeOther(location: string): Response {
+  return new Response(null, { status: 303, headers: { Location: location } });
+}
+
+/** A form post's fields, or none when the body is not a form. */
+export async function readFormBody(req: Request): Promise<FormData> {
+  try {
+    return await req.formData();
+  } catch {
+    return new FormData();
+  }
+}
+
 export function errorResponse(error: ApiError, status: number): Response {
   return Response.json({ ok: false, error }, { status });
 }
@@ -41,6 +55,12 @@ export async function readJsonBody(req: Request): Promise<Record<string, unknown
  */
 export function clientIp(headers: Headers): string {
   return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+}
+
+/** This site's address as the browser sees it (behind Vercel's proxy too). */
+export function siteOrigin(headers: Headers): string {
+  const host = headers.get("x-forwarded-host") ?? headers.get("host") ?? "localhost";
+  return `${headers.get("x-forwarded-proto") ?? "https"}://${host}`;
 }
 
 type SessionRouteHandler<P> = (req: Request, route: { code: string; params: P }) => Promise<Response>;

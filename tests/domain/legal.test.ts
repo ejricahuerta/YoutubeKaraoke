@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/headers", () => ({ cookies: async () => ({}) }));
 
 const { BROWSER_STORAGE, formatLifetime, LEGAL_PAGES } = await import("@/lib/domain/legal");
-const { GUEST_COOKIE, GUEST_COOKIE_MAX_AGE, HOST_COOKIE_MAX_AGE, HOST_COOKIE_PREFIX } = await import("@/lib/server/auth");
+const { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, GUEST_COOKIE, GUEST_COOKIE_MAX_AGE, HOST_COOKIE_MAX_AGE, HOST_COOKIE_PREFIX, PASS_COOKIE, PASS_COOKIE_MAX_AGE } =
+  await import("@/lib/server/auth");
 const { STORAGE_KEYS } = await import("@/lib/client/browser-hooks");
 
 describe("the cookie policy", () => {
@@ -12,6 +13,9 @@ describe("the cookie policy", () => {
     const host = BROWSER_STORAGE.find((e) => e.name === `${HOST_COOKIE_PREFIX}<CODE>`);
     expect(guest).toMatchObject({ kind: "cookie", lifetimeSeconds: GUEST_COOKIE_MAX_AGE });
     expect(host).toMatchObject({ kind: "cookie", lifetimeSeconds: HOST_COOKIE_MAX_AGE });
+    expect(BROWSER_STORAGE.find((e) => e.name === PASS_COOKIE)).toMatchObject({ kind: "cookie", lifetimeSeconds: PASS_COOKIE_MAX_AGE });
+    expect(BROWSER_STORAGE.find((e) => e.name === ADMIN_COOKIE)).toMatchObject({ kind: "cookie", lifetimeSeconds: ADMIN_COOKIE_MAX_AGE });
+    expect(BROWSER_STORAGE.filter((e) => e.kind === "cookie")).toHaveLength(4);
   });
 
   it("lists every key the app keeps in the browser's local storage, and nothing it does not", () => {
@@ -32,6 +36,7 @@ describe("lifetimes", () => {
     expect(formatLifetime({ lifetimeSeconds: 60 * 60 * 24 * 30 })).toBe("30 days");
     expect(formatLifetime({ lifetimeSeconds: 60 * 60 * 24 * 365 })).toBe("1 year");
     expect(formatLifetime({ lifetimeSeconds: 60 * 60 * 24 })).toBe("1 day");
+    expect(formatLifetime({ lifetimeSeconds: 60 * 60 * 12 })).toBe("12 hours");
   });
 
   it("say when they last until the person clears them", () => {

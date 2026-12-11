@@ -38,6 +38,7 @@ export function session(overrides: Partial<SessionState> = {}): SessionState {
     hostAwaySeconds: 10,
     closesInSeconds: 890,
     limitInSeconds: 3000,
+    onPass: false,
     ...overrides,
   };
 }

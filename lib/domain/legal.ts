@@ -15,7 +15,7 @@ export const OPERATOR = {
 } as const;
 
 /** Shown at the top of each legal page. Change it whenever any of them changes. */
-export const LEGAL_UPDATED_ON = "7 December 2026";
+export const LEGAL_UPDATED_ON = "8 December 2026";
 
 export const LEGAL_PAGES = [
   { href: "/terms", label: "Terms", title: "Terms of Use" },
@@ -31,7 +31,8 @@ export type BrowserStorageEntry = {
   lifetimeSeconds?: number;
 };
 
-const SECONDS_PER_DAY = 60 * 60 * 24;
+const SECONDS_PER_HOUR = 60 * 60;
+const SECONDS_PER_DAY = SECONDS_PER_HOUR * 24;
 const DAYS_PER_YEAR = 365;
 
 /**
@@ -52,6 +53,19 @@ export const BROWSER_STORAGE: readonly BrowserStorageEntry[] = [
     purpose: "A random host token for one session, set on the screen that started it, so only that screen can end it and control it.",
     lifetimeSeconds: SECONDS_PER_DAY * 30,
   },
+  {
+    name: "kp",
+    kind: "cookie",
+    purpose:
+      "Only if you use a day pass: its code, on the screen you used it on, so sessions started there aren't limited to two hours. It goes when the pass ends.",
+    lifetimeSeconds: SECONDS_PER_DAY,
+  },
+  {
+    name: "ka",
+    kind: "cookie",
+    purpose: "Only for the people who run YouOke: keeps them signed in to the page where day passes are sent.",
+    lifetimeSeconds: SECONDS_PER_HOUR * 12,
+  },
   { name: "karaoke:name", kind: "local storage", purpose: "The singer name you typed, so you don't have to type it again." },
   { name: "karaoke:room", kind: "local storage", purpose: "The code of the session this browser is in, so every tab stays in the same one." },
   { name: "karaoke:volume", kind: "local storage", purpose: "The main screen's volume." },
@@ -64,9 +78,13 @@ export const BROWSER_STORAGE: readonly BrowserStorageEntry[] = [
   },
 ];
 
-/** "30 days", "1 year", or how long an entry with no fixed lifetime lasts. */
+/** "12 hours", "30 days", "1 year", or how long an entry with no fixed lifetime lasts. */
 export function formatLifetime({ lifetimeSeconds }: Pick<BrowserStorageEntry, "lifetimeSeconds">): string {
   if (lifetimeSeconds === undefined) return "Until you clear your browser's site data";
+  if (lifetimeSeconds < SECONDS_PER_DAY) {
+    const hours = Math.round(lifetimeSeconds / SECONDS_PER_HOUR);
+    return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+  }
   const days = Math.round(lifetimeSeconds / SECONDS_PER_DAY);
   if (days % DAYS_PER_YEAR === 0) {
     const years = days / DAYS_PER_YEAR;

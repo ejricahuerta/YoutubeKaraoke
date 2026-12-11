@@ -20,12 +20,15 @@ const store = {
 vi.mock("@/lib/server/session-store", () => store);
 const clearHostCookie = vi.fn();
 const setHostCookie = vi.fn();
+const getPassCode = vi.fn(async (): Promise<string | null> => null);
 vi.mock("@/lib/server/auth", () => ({
   getHostTokenHash: async () => "host-hash",
   getOrCreateGuestId: async () => "guest-1",
   createHostToken: () => "token",
   hashHostToken: (token: string) => `hash(${token})`,
   hashNetwork: (ip: string) => `net(${ip})`,
+  getPassCode,
+  hashPassCode: (code: string) => `pass(${code})`,
   setHostCookie,
   clearHostCookie,
 }));
@@ -264,7 +267,14 @@ describe("POST /api/sessions", () => {
     const res = await sessionsRoute.POST(json("POST", undefined, { ...desktop, "x-forwarded-for": "198.51.100.1" }));
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/s/ABC234");
-    expect(store.createSession).toHaveBeenCalledWith("hash(token)", "guest-1", "net(198.51.100.1)");
+    expect(store.createSession).toHaveBeenCalledWith("hash(token)", "guest-1", "net(198.51.100.1)", null);
+  });
+
+  it("starts it with this browser's day pass, for the database to weigh", async () => {
+    getPassCode.mockResolvedValueOnce("ABCDEFGH");
+    store.createSession.mockResolvedValue({ code: "ABC234" });
+    await sessionsRoute.POST(json("POST", undefined, { ...desktop, "x-forwarded-for": "198.51.100.7" }));
+    expect(store.createSession).toHaveBeenCalledWith("hash(token)", "guest-1", "net(198.51.100.7)", "pass(ABCDEFGH)");
   });
 
   it("sends a browser whose last session ran its full two hours back to wait, saying for how long", async () => {

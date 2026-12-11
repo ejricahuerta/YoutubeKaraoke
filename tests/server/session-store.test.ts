@@ -5,7 +5,7 @@ const rpc = vi.fn();
 let secretClientUsed = false;
 vi.mock("@/lib/server/supabase", () => ({
   getSupabaseServerClient: () => ({ rpc }),
-  // Only start_session needs the secret key (ADR 0026).
+  // Only start_session and the day passes need the secret key (ADR 0026, 0030).
   getSupabaseSecretClient: () => {
     secretClientUsed = true;
     return { rpc };
@@ -37,7 +37,7 @@ describe("createSession", () => {
     const started = await createSession("hash", "guest", "net");
     expect(started).toEqual({ code: expect.any(String) });
     expect(rpc).toHaveBeenCalledWith("start_session", {
-      p_code: "code" in started && started.code, p_host_hash: "hash", p_guest_id: "guest", p_network: "net",
+      p_code: "code" in started && started.code, p_host_hash: "hash", p_guest_id: "guest", p_network: "net", p_pass_hash: null,
     });
     expect(secretClientUsed).toBe(true);
   });
@@ -105,5 +105,37 @@ describe("database calls", () => {
   it("throws with the function name when the database reports an error", async () => {
     rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
     await expect(getSessionState("ABC234", null, null)).rejects.toThrow("get_state failed: boom");
+  });
+});
+
+const { declinePass, listPasses, redeemPass, requestPass, sendPass } = await import("@/lib/server/session-store");
+
+describe("day passes", () => {
+  it("starts a session with this browser's pass, for the database to weigh", async () => {
+    rpc.mockResolvedValue(answer({ result: "ok" }));
+    await createSession("hash", "guest", "net", "pass-hash");
+    expect(rpc.mock.calls[0][1]).toMatchObject({ p_pass_hash: "pass-hash" });
+  });
+
+  it("asks, lists, sends, declines and redeems with the secret key only", async () => {
+    rpc.mockResolvedValue(answer("ok"));
+    expect(await requestPass("ana@example.com")).toBe("ok");
+    expect(rpc).toHaveBeenLastCalledWith("request_pass", { p_email: "ana@example.com" });
+    expect(secretClientUsed).toBe(true);
+
+    rpc.mockResolvedValue(answer(null));
+    expect(await listPasses()).toEqual([]);
+
+    rpc.mockResolvedValue(answer({ result: "ok", email: "ana@example.com" }));
+    expect(await sendPass("id-1", "h")).toEqual({ result: "ok", email: "ana@example.com" });
+    expect(rpc).toHaveBeenLastCalledWith("send_pass", { p_id: "id-1", p_pass_hash: "h" });
+
+    rpc.mockResolvedValue(answer("stale"));
+    expect(await declinePass("id-1")).toBe("stale");
+    expect(rpc).toHaveBeenLastCalledWith("decline_pass", { p_id: "id-1" });
+
+    rpc.mockResolvedValue(answer({ result: "ok", expiresInSeconds: 86400 }));
+    expect(await redeemPass("h")).toEqual({ result: "ok", expiresInSeconds: 86400 });
+    expect(rpc).toHaveBeenLastCalledWith("redeem_pass", { p_pass_hash: "h" });
   });
 });

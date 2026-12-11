@@ -1,6 +1,6 @@
 # 0029. Sessions last two hours at most
 
-- Status: Accepted
+- Status: Accepted, amended by 0030 (a day pass lifts the limit)
 - Date: 2026-12-07
 - Amends: 0025 (sessions last an hour at most, then a 15-minute wait)
 

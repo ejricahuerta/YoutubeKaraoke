@@ -19,7 +19,10 @@ export default function PrivacyPage() {
 
       <h2>The short version</h2>
       <ul>
-        <li>There are no accounts. We never ask for your email, phone number or real name.</li>
+        <li>
+          There are no accounts. We never ask for your phone number or real name, and ask for your email only if you request a
+          day pass, to send it to you.
+        </li>
         <li>
           Like every website, we receive your <strong>IP address and information about your device and browser</strong> with
           each request. We use them to run the app, to tell phones from big screens, and to stop abuse.
@@ -69,6 +72,10 @@ export default function PrivacyPage() {
         <li>The <strong>singer name</strong> you choose. It can be a nickname; please don&apos;t enter anything sensitive.</li>
         <li>The <strong>songs you add</strong>: the YouTube video id, title, channel, thumbnail and length.</li>
         <li>What you <strong>search for</strong>. We pass the search to YouTube; we do not keep a record of it tied to you.</li>
+        <li>
+          Your <strong>email address</strong>, only if you ask for a day pass. We keep it with your request, whether we sent
+          the pass, a scrambled (keyed hash) form of the pass code, and when the pass was first used and when it ends.
+        </li>
       </ul>
       <h3>The microphone</h3>
       <p>
@@ -87,6 +94,10 @@ export default function PrivacyPage() {
         <li>
           <strong>To run your session</strong>: the guest id, host token, singer names and songs make the shared queue work
           and decide who may skip, remove or reorder songs. We need these to provide the service you asked for.
+        </li>
+        <li>
+          <strong>To send you a day pass</strong>, if you ask for one: we use your email address only to look at the request
+          and email you the code, never for newsletters or marketing. We need it to provide the pass you asked for.
         </li>
         <li>
           <strong>To show the right screen</strong>: we read your device information on each request to send phones to the
@@ -124,6 +135,7 @@ export default function PrivacyPage() {
           <ul>
             <li><strong>Vercel</strong> hosts the app. It handles every request, including your IP address and device information, keeps request logs and counts page views (Vercel Web Analytics).</li>
             <li><strong>Supabase</strong> runs our database and the live updates. Every screen connects to it directly, so it also receives your IP address.</li>
+            <li><strong>Resend</strong> sends the day pass email, so it receives your email address and the email&apos;s contents.</li>
           </ul>
         </li>
         <li>
@@ -143,6 +155,10 @@ export default function PrivacyPage() {
           <strong>Sessions, singer names and songs</strong>: a session closes when the main screen ends it, two hours after it
           started, 15 minutes after the main screen was last open, or after 30 minutes with nothing playing or queued. It and everything in it are deleted
           24 hours later.
+        </li>
+        <li>
+          <strong>Day pass requests</strong>: your email address and your request are deleted 30 days after the pass ends, or
+          30 days after you asked if the pass was never used or was declined.
         </li>
         <li><strong>IP addresses for rate limits</strong>: held in server memory for about a minute, never saved to the database.</li>
         <li>
@@ -188,7 +204,7 @@ export default function PrivacyPage() {
       <h2>Security</h2>
       <p>
         Connections are encrypted, the database can only be reached through functions that check who is asking, and host
-        tokens are stored only as hashes. No system is perfectly secure, but we work to protect what we hold.
+        tokens and day pass codes are stored only as hashes. No system is perfectly secure, but we work to protect what we hold.
       </p>
 
       <h2>Changes</h2>

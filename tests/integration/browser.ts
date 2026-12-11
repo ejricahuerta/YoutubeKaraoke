@@ -56,6 +56,28 @@ export class Browser {
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    this.keepCookies(res);
+    return res;
+  }
+
+  /** Posts a plain form, as the start page, the pass page and the admin page do; answers where it sends the browser. */
+  async postForm(path: string, fields: Record<string, string>): Promise<{ status: number; location: string | null }> {
+    const res = await fetch(APP_URL + path, {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        "user-agent": this.userAgent,
+        "x-forwarded-for": this.ip,
+        "content-type": "application/x-www-form-urlencoded",
+        ...(this.cookies.size ? { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") } : {}),
+      },
+      body: new URLSearchParams(fields),
+    });
+    this.keepCookies(res);
+    return { status: res.status, location: res.headers.get("location") };
+  }
+
+  private keepCookies(res: Response) {
     for (const line of res.headers.getSetCookie()) {
       const [pair, ...attributes] = line.split(";");
       const [name, value] = [pair.slice(0, pair.indexOf("=")), pair.slice(pair.indexOf("=") + 1)];
@@ -63,7 +85,6 @@ export class Browser {
       if (expired) this.cookies.delete(name);
       else this.cookies.set(name, value);
     }
-    return res;
   }
 
   private async answer(method: string, path: string, body?: unknown): Promise<Answer> {
@@ -137,6 +158,18 @@ export const titles = (state: SessionState) => state.queue.map((item) => item.ti
 /** The id of the song with this title, waiting or current. */
 export const idOf = (state: SessionState, title: string) =>
   [state.current, ...state.queue].find((item) => item?.title === title)?.id ?? "";
+
+/** Runs one query against the test database. */
+export async function query<T>(sql: string, values: unknown[] = []): Promise<T[]> {
+  const { default: pg } = await import("pg");
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    return (await client.query(sql, values)).rows as T[];
+  } finally {
+    await client.end();
+  }
+}
 
 /** Moves one of a session's clocks in the test database to `secondsAgo`. */
 async function setClock(code: string, column: "host_seen_at" | "created_at", secondsAgo: number) {

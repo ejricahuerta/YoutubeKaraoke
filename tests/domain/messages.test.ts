@@ -89,6 +89,9 @@ describe("timeLimitNotice", () => {
     expect(timeLimitNotice({ limitInSeconds: 540 })).toBe("Sessions last two hours at most, so this one ends in about 9 min.");
     expect(timeLimitNotice({ limitInSeconds: 30 })).toContain("ends in under a minute");
     expect(timeLimitNotice({ limitInSeconds: 1200 })).toBeNull();
+    expect(timeLimitNotice({ limitInSeconds: 540, onPass: true })).toBe(
+      "The day pass this session was started with ends in about 9 min, and the session with it.",
+    );
   });
 
   it("says nothing when the database does not report it", () => {

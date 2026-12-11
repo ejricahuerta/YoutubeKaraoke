@@ -453,6 +453,13 @@ test("the main screen is warned before the session's two hours are up, instead o
   await expect(page.getByText(/unless someone adds a song/)).toHaveCount(0);
 });
 
+test("a session started with a day pass warns that the pass, not two hours, is running out", async ({ page }) => {
+  await mockSession(page, hosting({ closesInSeconds: 240, limitInSeconds: 240, onPass: true }));
+  await page.goto(`/s/${CODE}`);
+  await expect(page.getByRole("status").filter({ hasText: "The day pass this session was started with ends in about 4 min, and the session with it." })).toBeVisible();
+  await expect(page.getByText(/Sessions last two hours at most/)).toHaveCount(0);
+});
+
 test("an ended session says it may have reached its two hours", async ({ page }) => {
   await mockSession(page, hosting({ archived: true, current: null, queue: [], closesInSeconds: null, limitInSeconds: null }));
   await page.goto(`/s/${CODE}`);

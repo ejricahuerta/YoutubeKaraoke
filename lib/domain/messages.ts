@@ -67,8 +67,12 @@ export function idleNotice({ hasSongs, closesInSeconds }: { hasSongs: boolean; c
   return `Nothing's queued. This session ends in ${timeLeft(closesInSeconds)} unless someone adds a song.`;
 }
 
-/** For every screen when the session's two hours (the database decides, migration 0019) are nearly up; null otherwise. */
-export function timeLimitNotice({ limitInSeconds }: { limitInSeconds?: number | null }): string | null {
+/**
+ * For every screen when the session's two hours (the database decides, migration 0019), or the
+ * day pass it was started with (migration 0020), are nearly up; null otherwise.
+ */
+export function timeLimitNotice({ limitInSeconds, onPass }: { limitInSeconds?: number | null; onPass?: boolean }): string | null {
   if (limitInSeconds == null || limitInSeconds > END_NOTICE_SECONDS) return null;
+  if (onPass) return `The day pass this session was started with ends in ${timeLeft(limitInSeconds)}, and the session with it.`;
   return `Sessions last two hours at most, so this one ends in ${timeLeft(limitInSeconds)}.`;
 }

@@ -35,11 +35,12 @@ at that point. Later records are written when the decision is made.
 | [0022](0022-when-the-main-screen-is-away.md) | When the main screen is away: pause, end after 15 minutes, move it | Accepted, amended by 0025 |
 | [0023](0023-main-screen-controls.md) | Main screen: four buttons, a Settings menu, confirmations | Accepted, extended by 0024 |
 | [0024](0024-main-screen-microphone.md) | The main screen's microphone: echo, reverb, test mic | Accepted |
-| [0025](0025-sessions-last-an-hour.md) | Sessions last an hour at most, then a 15-minute wait | Accepted, amended by 0026 and 0029 |
+| [0025](0025-sessions-last-an-hour.md) | Sessions last an hour at most, then a 15-minute wait | Accepted, amended by 0026, 0029 and 0030 |
 | [0026](0026-server-only-session-start.md) | Signed guest cookie, a wait per network, and only the server starts sessions | Accepted |
 | [0027](0027-page-view-analytics.md) | Page views counted by Vercel Web Analytics, without session codes | Accepted |
 | [0028](0028-windows-app-for-the-voice.md) | A Windows app plays the voice with less delay than a browser | Accepted |
-| [0029](0029-sessions-last-two-hours.md) | Sessions last two hours at most | Accepted |
+| [0029](0029-sessions-last-two-hours.md) | Sessions last two hours at most | Accepted, amended by 0030 |
+| [0030](0030-day-passes.md) | Day passes: an emailed code lifts the two-hour limit for a day | Accepted |
 
 ## Template
 

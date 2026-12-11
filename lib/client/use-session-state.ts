@@ -40,7 +40,7 @@ export function useSessionState(code: string, onActionFailed?: (message: string)
       if (res.status === 404) return setStatus("not_found");
       if (!res.ok) throw new Error(String(res.status));
       const body = (await res.json()) as SessionState;
-      // A database without migrations 0005, 0007 and 0016 leaves these out: nothing sung yet, nothing to warn about.
+      // A database without migrations 0005, 0007, 0016 and 0020 leaves these out: nothing sung yet, nothing to warn about.
       const next = {
         ...body,
         played: body.played ?? [],
@@ -52,6 +52,7 @@ export function useSessionState(code: string, onActionFailed?: (message: string)
         hostAwaySeconds: body.hostAwaySeconds ?? null,
         closesInSeconds: body.closesInSeconds ?? null,
         limitInSeconds: body.limitInSeconds ?? null,
+        onPass: body.onPass ?? false,
       };
       setFailures(0);
       setState(next);
